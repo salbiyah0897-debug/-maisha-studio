@@ -1,0 +1,18 @@
+MAISHA STUDIO - CARA MEMASANG DAN MEMBAGIKAN
+
+Unggah SEMUA isi folder ini ke hosting statis yang beralamat https.
+
+GitHub Pages:
+1. Buat repository publik baru di github.com.
+2. Add file > Upload files, pilih semua file dari folder ini, lalu Commit.
+3. Settings > Pages > Branch: main, folder / (root) > Save.
+4. Tunggu beberapa menit sampai alamat https muncul.
+
+Pengguna Android:
+1. Buka alamat itu di Chrome.
+2. Buka tab Ekspor, ketuk "Pasang di layar utama" (atau menu titik tiga > Instal aplikasi).
+3. Maisha Studio muncul di layar utama dan bisa dibuka tanpa internet.
+
+Kode dan video diproses di HP pengguna, tidak diunggah ke server.
+Untuk dipakai sendiri tanpa hosting, buka file Maisha Studio.html di Chrome.
+Saat memperbarui aplikasi, naikkan angka versi di baris kedua sw.js.

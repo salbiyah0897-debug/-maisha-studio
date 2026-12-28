@@ -1,0 +1,1916 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<title>Maisha Studio</title>
+<meta name="claude:search" content="Maisha Studio adalah aplikasi motion graphics berbasis kode untuk HP Android. Unggah atau tempel kode Canvas, HTML/CSS, atau SVG, pilih dari 12 rasio dan resolusi sampai 4K, geser garis waktu, ganti warna, lalu ekspor MP4, MOV transparan, JPG, PNG, SVG, urutan frame, atau semua rasio dalam ZIP. Kanvas di atas, garis waktu di tengah, panel tab di bawah. Mirip editor animasi atau code to video.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10191d">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="ikon-192.png"><link rel="apple-touch-icon" href="ikon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light dark;--desk:light-dark(#a9dcec,#0f3440);--bg:light-dark(#ffffff,#10191d);--ink:light-dark(#14252d,#eaf5f8);--soft:light-dark(#4a626d,#a3bac3);--line:light-dark(#c9dde4,#2c414a);--field:light-dark(#eef7fa,#1a282e);--red:light-dark(#d42a22,#ff6a5e);--onred:light-dark(#fff,#22100e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 "Familjen Grotesk",Roboto,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:1.5px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true],button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.main{background:var(--red);border-color:var(--red);color:var(--onred);font-weight:700}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#app{height:100%;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr)}
+#stage{background:var(--desk);height:41vh;height:41dvh;display:grid;grid-template-rows:auto minmax(0,1fr);padding:8px 16px 14px}
+#stage header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:8px}
+h1{font-size:18px;line-height:1.1;margin:0;font-weight:700;white-space:nowrap}
+#info{font-size:13px;text-align:right;line-height:1.25}
+#box{position:relative;overflow:hidden}
+#view{position:absolute;overflow:hidden;background:repeating-conic-gradient(#d9e0e3 0 25%,#fff 0 50%) 0 0/18px 18px}
+#view iframe,#view canvas{position:absolute;border:0;transform-origin:0 0;pointer-events:none;color-scheme:normal;background:transparent}
+#view .out{inset:0;width:100%;height:100%}
+#butir{mix-blend-mode:overlay;inset:0}
+#bar{display:flex;align-items:center;gap:12px;padding:8px 16px;border-bottom:1.5px solid var(--line)}
+#play{width:52px;padding:0;display:grid;place-items:center}
+#play svg{width:20px;height:20px;fill:currentColor}
+.rule{flex:1;position:relative;height:44px;background:repeating-linear-gradient(90deg,var(--soft) 0 1px,transparent 1px 10%) 0 100%/100% 12px no-repeat}
+#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:ew-resize}
+#seek::-webkit-slider-runnable-track{height:44px}
+#seek::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:44px;border-radius:3px;background:linear-gradient(90deg,transparent 6px,var(--red) 6px 8px,transparent 8px) 0 14px/100% 100% no-repeat,radial-gradient(circle at 50% 9px,var(--red) 6.5px,transparent 7px)}
+#seek::-moz-range-thumb{width:4px;height:40px;border:0;background:var(--red)}
+#clock{font-variant-numeric:tabular-nums;font-size:15px;min-width:52px;text-align:right}
+</style>
+<div id="app">
+<section id="stage" aria-label="Pratinjau"><header><h1>Maisha Studio</h1><button id="up" class="main">Unggah</button><span id="info"></span></header><div id="box"><div id="view"></div></div></section>
+<div id="bar"><button id="play" aria-label="Putar atau jeda"></button><div class="rule"><input id="seek" type="range" min="0" max="1" step="0.0005" value="0" aria-label="Posisi waktu"></div><span id="clock">0.0 dtk</span></div>
+<style>
+#side{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 16px 0}
+#tabs button{padding:6px 4px}
+#panel{overflow-y:auto;padding:14px 16px 28px}
+#panel section{display:grid;gap:14px}
+h2{font-size:16px;margin:0 0 8px;font-weight:700}
+#files{display:flex;gap:8px;overflow-x:auto;margin:0 0 14px}#files button{flex:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#ratios{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#ratios button{display:grid;justify-items:center;align-content:end;gap:6px;height:78px;padding:6px 2px;font-size:15px}
+#ratios i{border:2px solid currentColor;border-radius:2px;display:block}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg button{flex:1 1 auto}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}.row>*{flex:1 1 110px}
+label{display:grid;gap:4px;font-size:15px}
+input[type=number],select,#ide{height:44px;border:1.5px solid var(--line);border-radius:8px;background:var(--field);padding:0 10px;width:100%;font-size:16px}
+input[type=range]:not(#seek){width:100%;height:44px;margin:0;accent-color:var(--red)}
+.note{font-size:14px;color:var(--soft);margin:0}
+#err{background:var(--red);color:var(--onred);padding:10px 12px;border-radius:8px;margin:0 0 12px;font-size:15px;overflow-wrap:anywhere}
+</style>
+<div id="side">
+<nav id="tabs" role="tablist"><button role="tab" data-t="rasio">Rasio</button><button role="tab" data-t="kode">Kode</button><button role="tab" data-t="warna">Warna</button><button role="tab" data-t="ekspor">Ekspor</button></nav>
+<main id="panel">
+<div id="files" aria-label="File terunggah" hidden></div><p id="err" role="alert" hidden></p>
+<section data-p="rasio">
+<div><h2>Rasio</h2><div id="ratios"></div></div>
+<div class="row" id="customRow" hidden><label>Lebar<input id="cw" type="number" min="1" max="100" step="any"></label><label>Tinggi<input id="ch" type="number" min="1" max="100" step="any"></label></div>
+<div><h2>Resolusi</h2><div class="seg" id="res"></div></div>
+<div><h2>Cara menyesuaikan gambar</h2><div class="seg" id="fit"></div><p class="note" id="fitNote" style="margin-top:8px"></p></div>
+<label id="panRow" hidden>Geser area potong<input id="pan" type="range" min="0" max="1" step="0.01"></label>
+<div id="zoomRow"><h2>Zoom isi halaman</h2><div class="seg" id="zoom"></div></div>
+<div class="row"><label>Durasi (detik)<input id="dur" type="number" min="1" max="60" step="1"></label><label>Frame per detik<select id="fps"><option>15</option><option>24</option><option>25</option><option>30</option><option>60</option></select></label></div>
+</section>
+<style>
+#tpl{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+#code{width:100%;height:max(260px,36vh);border:1.5px solid var(--line);border-radius:8px;background:var(--field);padding:12px;font:14px/1.5 ui-monospace,"Roboto Mono",monospace;white-space:pre;overflow:auto;resize:vertical;tab-size:2}
+#sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}#sw label{font-size:14px}
+input[type=color]{width:100%;height:56px;border:1.5px solid var(--line);border-radius:8px;background:none;padding:3px}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:4px}input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+</style>
+<section data-p="kode" hidden>
+<div><h2><label for="code" style="font-size:16px">Tempel kode Canvas, HTML, atau SVG</label></h2><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><p class="note" id="jenis" style="margin-top:6px"></p></div>
+<div class="seg"><button id="paste">Tempel</button><button id="undo">Urungkan</button><button id="clear">Kosongkan</button><button id="copy">Salin</button><button id="saveCode">Simpan kode</button></div>
+<input id="file" type="file" multiple hidden>
+<div><h2>Contoh siap pakai</h2><div id="tpl"></div></div>
+<div><h2><label for="ide" style="font-size:16px">Minta kode ke AI</label></h2><div class="row"><input id="ide" maxlength="300" autocomplete="off" placeholder="Ide, misalnya kopi hangat beruap" style="flex:3 1 200px"><button id="prompt">Salin prompt</button></div><p class="note" id="pmsg" role="status" style="margin-top:8px">Prompt mengikuti rasio, durasi, dan fps yang dipilih.</p></div>
+</section>
+<section data-p="warna" hidden>
+<div><h2>Warna dalam kode</h2><div id="sw"></div><p class="note" id="swNote" style="margin-top:8px"></p></div>
+<button id="undo2">Urungkan</button>
+<label><span>Grain film <b id="gv"></b></span><input id="grain" type="range" min="0" max="50" step="1"></label>
+<p class="note">Grain berlaku untuk MP4 dan JPG.</p>
+</section>
+<style>
+#work{display:grid;gap:10px}#work progress{width:100%;height:12px;accent-color:var(--red)}
+#out{display:grid;gap:10px;border-top:1.5px solid var(--line);padding-top:14px}
+#out img,#out video{max-width:100%;max-height:300px;justify-self:start;background:repeating-conic-gradient(#d9e0e3 0 25%,#fff 0 50%) 0 0/18px 18px}
+#oname{overflow-wrap:anywhere}
+@media(min-width:820px){#app{grid-template:minmax(0,1fr) auto/minmax(0,1fr) 400px}#stage{height:auto;grid-area:1/1;padding:14px 28px 28px}#bar{grid-area:2/1;border:0;padding:12px 28px}#side{grid-area:1/2/3/3;border-left:1.5px solid var(--line)}}
+</style>
+<section data-p="ekspor" hidden>
+<div><h2>Yang disimpan</h2><div class="seg" id="kind"></div></div>
+<div id="fmtRow"><h2>Format gambar</h2><div class="seg" id="fmt"></div></div>
+<label id="qRow"><span>Kualitas JPG <b id="qv"></b></span><input id="q" type="range" min="0.5" max="1" step="0.01"></label>
+<label id="cRow"><span>Jumlah warna SVG <b id="ncv"></b></span><input id="nc" type="range" min="2" max="48" step="1"></label>
+<label id="nRow"><span>Jumlah gambar <b id="nv"></b></span><input id="n" type="range" min="2" max="60" step="1"></label>
+<div id="lepasRow"><h2>Latar halaman HTML</h2><div class="seg" id="lepas"></div></div>
+<div id="bgRow"><label>Warna latar jika animasinya transparan<input id="bg" type="color"></label><button id="hijau" style="margin-top:8px">Pakai green screen</button></div>
+<p class="note" id="sum"></p><button class="main" id="go"></button>
+<div id="work" hidden><progress id="prog" max="1" value="0"></progress><span id="ptxt" role="status"></span><button id="stop">Batalkan</button></div>
+<div id="out" hidden><div id="prev"></div><span id="oname"></span><div class="seg"><button id="save">Simpan lagi</button><button id="share" hidden>Bagikan</button></div><p class="note" id="omsg" role="status"></p></div>
+<button id="pasang" hidden>Pasang di layar utama</button>
+</section>
+</main></div></div>
+
+<script>
+/* ---------- Mesin di dalam iframe: waktu virtual + pengambil gambar ---------- */
+function RUNTIME(C){
+  const up=(m,t)=>parent.postMessage({maisha:C.id,...m},'*',t||[]);
+  const rST=setTimeout.bind(window),rRAF=requestAnimationFrame.bind(window),rNow=performance.now.bind(performance),D0=Date,base=D0.now();
+  const nap=ms=>new Promise(r=>rST(r,ms));
+  let vt=0,uid=1,q=[],raf=[],playing=false,busy=Promise.resolve(),drawFn=null,args=null,own=null,octx=null,lastErr='',jam=false;const semua=new Set,murni=()=>!jam;window.DURASI=C.dur;
+  const fail=e=>{const m=String(e&&e.message||e);if(m!==lastErr){lastErr=m;up({ev:'error',msg:m})}};
+  addEventListener('error',e=>{if(e.message)fail(e.message+(e.lineno?' (baris '+Math.max(1,e.lineno-(C.off||0))+')':''))});
+  addEventListener('unhandledrejection',e=>fail(e.reason));
+  try{Object.defineProperty(performance,'now',{value:()=>vt,configurable:true})}catch(e){}
+  try{Object.defineProperty(document.timeline,'currentTime',{get:()=>vt,configurable:true})}catch(e){}
+  window.Date=new Proxy(D0,{construct:(T,a)=>a.length?new T(...a):new T(base+vt),apply:()=>new D0(base+vt).toString(),get:(T,k)=>k==='now'?()=>base+vt:Reflect.get(T,k)});
+  Object.defineProperty(window,'devicePixelRatio',{get:()=>C.dpr,configurable:true});
+  window.requestAnimationFrame=f=>{jam=true;raf.push({id:++uid,f});return uid};
+  window.cancelAnimationFrame=i=>{raf=raf.filter(x=>x.id!==i)};
+  window.setTimeout=(f,ms,...a)=>{jam=true;q.push({id:++uid,at:vt+Math.max(1,+ms||0),f,a});return uid};
+  window.setInterval=(f,ms,...a)=>{jam=true;ms=Math.max(4,+ms||0);q.push({id:++uid,at:vt+ms,f,a,ev:ms});return uid};
+  window.clearTimeout=window.clearInterval=i=>{q=q.filter(x=>x.id!==i)};
+  const gc=HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext=function(t,o){return gc.call(this,t,/webgl/.test(t)?{...o,preserveDrawingBuffer:true}:o)};
+  const run=(f,...a)=>{try{typeof f==='function'?f(...a):(0,eval)(f)}catch(e){fail(e)}};
+
+  const born=new WeakMap();
+  function sync(){
+    for(const a of new Set([...semua,...document.getAnimations()])){
+      if(murni())semua.add(a);if(!born.has(a)){born.set(a,vt);try{a.pause()}catch(e){}}
+      try{a.currentTime=(vt-born.get(a))*(a.playbackRate||1)}catch(e){}
+    }
+    for(const s of document.querySelectorAll('svg'))if(!s.ownerSVGElement&&s.setCurrentTime){s.pauseAnimations();s.setCurrentTime(vt/1000)}
+  }
+  async function step(to){
+    for(let n=0;n<5000;n++){
+      let b=null;for(const x of q)if(x.at<=to&&(!b||x.at<b.at))b=x;
+      if(!b)break;
+      vt=Math.max(vt,b.at);if(b.ev)b.at+=b.ev;else q.splice(q.indexOf(b),1);
+      run(b.f,...b.a);await null;
+    }
+    vt=to;sync();
+    const l=raf;raf=[];for(const x of l)run(x.f,vt);
+    await null;sync();
+  }
+
+  async function maju(to){if(!drawFn)while(jam&&to-vt>42)await step(vt+(to-vt)/Math.ceil((to-vt)/34));await step(to)}
+
+  /* fungsi draw(ctx, time, width, height) */
+  function findDraw(){
+    let f=null;try{f=window.__cari?window.__cari():null}catch(e){}
+    if(typeof f!=='function')return;
+    const src=f.toString(),m=src.match(/^[^(]*\(([^)]*)\)/)||src.match(/^\s*(?:async\s*)?(\w+)\s*=>/);
+    const p=(m?m[1]:'').split(',').map(s=>s.replace(/=.*/,'').trim()).filter(Boolean);
+    if(!p.length||!/^(ctx|context|c|g|c2d|ctx2d)$/i.test(p[0]))return;
+    if(C.mode!=='js'&&p.length<4)return;
+    const def=['ctx','t','w','h'];
+    args=p.map((n,i)=>i===0?'ctx':/^(t|time|sec|secs|seconds|detik|waktu)$/i.test(n)?'t':/^(w|width|cw|lebar)$/i.test(n)?'w':/^(h|height|ch|tinggi)$/i.test(n)?'h':/^(p|progress|prog)$/i.test(n)?'p':/^(dur|duration|durasi)$/i.test(n)?'d':/^(frame|f)$/i.test(n)?'f':/^fps$/i.test(n)?'fps':def[i]);
+    drawFn=f;own=document.createElement('canvas');own.width=C.cw;own.height=C.ch;
+    own.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483647';
+    octx=own.getContext('2d');
+    if(document.body)document.body.style.setProperty('display','none','important');
+    document.documentElement.append(own);
+  }
+  function paint(){
+    const t=(vt/1000)%C.dur,v={ctx:octx,t,w:own.width,h:own.height,p:t/C.dur,d:C.dur,f:Math.round(t*C.fps),fps:C.fps};
+    if(octx.reset)octx.reset();else{octx.setTransform(1,0,0,1,0,0);octx.globalAlpha=1;octx.clearRect(0,0,own.width,own.height)}
+    try{drawFn(...args.map(k=>v[k]))}catch(e){fail(e)}
+  }
+
+  /* halaman -> gambar */
+  const box=C.render?new OffscreenCanvas(C.W,C.H):null,bx=box&&box.getContext('2d');
+  const cache=new Map();
+  const toData=u=>{
+    if(!cache.has(u))cache.set(u,(async()=>{try{
+      const r=await fetch(u);if(!r.ok)return u;const b=await r.blob();
+      return await new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(b)})}catch(e){return u}})());
+    return cache.get(u)};
+  async function inlineUrls(css,b){
+    const set=new Set;css.replace(/url\(\s*["']?([^"')]+)["']?\s*\)/g,(m,u)=>{if(!/^(data:|#)/.test(u))set.add(u)});
+    for(const u of set){let abs=u;try{abs=new URL(u,b||document.baseURI).href}catch(e){}
+      css=css.split(u).join(await toData(abs))}
+    return css}
+  const rulesOf=s=>{let o='';for(const r of s.cssRules){if(r.type===7)continue;if(r.type===3){try{o+=rulesOf(r.styleSheet)}catch(e){}continue}o+=r.cssText+'\n'}return o};
+  let cssKey='',cssTxt='';
+  async function css(){
+    let raw='';
+    for(const s of [...document.styleSheets,...(document.adoptedStyleSheets||[])]){if(s.disabled)continue;
+      try{let x=rulesOf(s);if(s.media&&s.media.length)x='@media '+s.media.mediaText+'{'+x+'}';raw+=x}
+      catch(e){if(s.href){if(!cache.has('css:'+s.href))cache.set('css:'+s.href,fetch(s.href).then(r=>r.text()).catch(()=>''));raw+=await cache.get('css:'+s.href)}}}
+    if(raw!==cssKey){cssKey=raw;cssTxt=await inlineUrls(raw.replace(/:root/g,':is(html,._akar)'))}
+    return cssTxt}
+  const seen=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
+  function soleCanvas(){
+    const b=document.body;if(!b)return null;
+    const cs=[...document.querySelectorAll('canvas')].filter(seen);if(cs.length!==1)return null;
+    const c=cs[0],anc=[];for(let e=c;e;e=e.parentElement)anc.push(e);
+    for(const e of b.querySelectorAll('*'))if(!anc.includes(e)&&!/^(SCRIPT|STYLE)$/.test(e.tagName)&&seen(e))return null;
+    for(const e of anc){const s=getComputedStyle(e);
+      if(s.transform!=='none'||s.filter!=='none'||s.opacity!=='1'||s.backgroundImage!=='none'||s.mixBlendMode!=='normal'||s.visibility!=='visible'||s.maskImage!=='none'||s.clipPath!=='none'||parseFloat(s.borderTopWidth)||parseFloat(s.borderTopLeftRadius)||s.boxShadow!=='none')return null;
+      if(e!==c)for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim())return null;
+      for(const p of['::before','::after']){const k=getComputedStyle(e,p).content;if(k!=='none'&&k!=='normal')return null}}
+    return {c,anc:anc.reverse()}}
+  const pageBg=()=>{for(const e of[document.documentElement,document.body])if(e){const s=getComputedStyle(e);if(s.backgroundImage!=='none'||!/, 0\)$|^transparent$/.test(s.backgroundColor))return e}return null};
+
+  async function snap(){
+    bx.setTransform(1,0,0,1,0,0);bx.clearRect(0,0,C.W,C.H);
+    const k=C.W/innerWidth,sole=soleCanvas();
+    if(sole){
+      const bg=pageBg();if(bg){bx.fillStyle=getComputedStyle(bg).backgroundColor;bx.fillRect(0,0,C.W,C.H)}
+      bx.scale(k,k);
+      for(const e of sole.anc){const r=e.getBoundingClientRect();bx.fillStyle=getComputedStyle(e).backgroundColor;bx.fillRect(r.x,r.y,r.width,r.height)}
+      const r=sole.c.getBoundingClientRect(),f=getComputedStyle(sole.c).objectFit;let w=r.width,h=r.height;const cw=sole.c.width,ch=sole.c.height;
+      if(cw&&ch){if(f==='contain'||f==='cover'){const z=Math[f==='contain'?'min':'max'](w/cw,h/ch);w=cw*z;h=ch*z}
+        bx.save();bx.beginPath();bx.rect(r.x,r.y,r.width,r.height);bx.clip();
+        bx.drawImage(sole.c,r.x+(r.width-w)/2,r.y+(r.height-h)/2,w,h);bx.restore()}
+      return box.transferToImageBitmap()}
+    const root=document.documentElement,O=[root,...root.querySelectorAll('*')],cl=root.cloneNode(true),N=[cl,...cl.querySelectorAll('*')];
+    const idx=new Map(O.map((e,i)=>[e,i]));let extra='',np=0;const kill=[];
+    for(const a of document.getAnimations()){
+      const ef=a.effect,el=ef&&ef.target;if(!el||!idx.has(el))continue;
+      const cs=getComputedStyle(el,ef.pseudoElement||null),ps=new Set;
+      for(const f of ef.getKeyframes())for(const p in f)if(!/^(offset|computedOffset|easing|composite)$/.test(p))ps.add(p==='cssOffset'?'offset':p==='cssFloat'?'float':p.startsWith('--')?p:p.replace(/[A-Z]/g,m=>'-'+m.toLowerCase()));
+      const n=N[idx.get(el)];
+      if(ef.pseudoElement){const c='_mp'+np++;n.classList.add(c);extra+=`.${c}.${c}.${c}${ef.pseudoElement}{`+[...ps].map(p=>p+':'+cs.getPropertyValue(p)+'!important').join(';')+'}'}
+      else for(const p of ps)n.style.setProperty(p,cs.getPropertyValue(p),'important')}
+    for(const a of root.querySelectorAll('animate,animateTransform,animateMotion,set')){
+      const h=a.getAttribute('href')||a.getAttribute('xlink:href'),el=h?document.querySelector(h):a.parentNode;
+      kill.push(N[idx.get(a)]);if(!el||!idx.has(el))continue;
+      const n=N[idx.get(el)],nm=a.getAttribute('attributeName')||'';
+      if(/^animate(Transform|Motion)$/.test(a.tagName)){
+        if(/^(gradient|pattern)Transform$/.test(nm)){const m=el[nm].animVal.consolidate?.()?.matrix||el[nm].animVal[0]?.matrix;if(m)n.setAttribute(nm,`matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);continue}
+        const P=el.parentNode;if(!el.getScreenCTM||!P.getScreenCTM)continue;
+        const A=P.getScreenCTM(),B=el.getScreenCTM();if(!A||!B)continue;let m;try{m=A.inverse().multiply(B)}catch(e){n.setAttribute('visibility','hidden');continue}
+        n.setAttribute('transform',`matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);n.style.setProperty('transform','none');n.style.removeProperty('transform');continue}
+      let v=el[nm]&&el[nm].animVal;
+      if(nm==='points'&&el.animatedPoints)v=[...el.animatedPoints].map(p=>p.x+','+p.y).join(' ');
+      else if(nm==='viewBox'&&v)v=[v.x,v.y,v.width,v.height].join(' ');
+      else if(v&&v.numberOfItems!==undefined)v=[...v].map(x=>x.valueAsString??x.value).join(' ');
+      else if(v&&v.valueAsString!==undefined)v=v.valueAsString;
+      if(v!==undefined&&v!==null&&typeof v!=='object')n.setAttribute(nm,v);
+      else if(CSS.supports(nm,'inherit'))n.style.setProperty(nm,getComputedStyle(el).getPropertyValue(nm),'important');
+      else if(nm==='stdDeviation')n.setAttribute(nm,el.stdDeviationX.animVal+' '+el.stdDeviationY.animVal)}
+    for(let i=0;i<O.length;i++){const o=O[i],n=N[i],t=o.tagName;
+      if(/^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|TITLE|style|script)$/.test(t)){n.textContent='';n.removeAttribute('src')}
+      else if(t==='LINK'){n.removeAttribute('href')}
+      else if(t==='IFRAME'){n.removeAttribute('src');n.removeAttribute('srcdoc')}
+      else if(t==='CANVAS'){if(o.width&&o.height&&seen(o)){try{const z=getComputedStyle(o);n.textContent='';n.style.setProperty('display',z.display==='inline'?'inline-block':z.display,'important');for(const p of['width','height'])n.style.setProperty(p,z[p],'important');n.style.setProperty('background-image','url('+o.toDataURL()+')','important');n.style.setProperty('background-size','100% 100%','important');n.style.setProperty('background-origin','content-box','important');n.style.setProperty('background-repeat','no-repeat','important')}catch(e){}}}
+      else if(t==='IMG'){const u=o.currentSrc||o.src;n.removeAttribute('srcset');n.removeAttribute('loading');if(u)n.setAttribute('src',/^data:/.test(u)?u:await toData(u))}
+      else if(t==='image'){const u=o.getAttribute('href')||o.getAttribute('xlink:href');if(u&&!/^data:/.test(u)){n.removeAttribute('xlink:href');n.setAttribute('href',await toData(new URL(u,document.baseURI).href))}}
+      else if(t==='INPUT')n.setAttribute('value',o.value);else if(t==='TEXTAREA')n.textContent=o.value;
+      for(const at of [...n.attributes||[]])if(/^on/i.test(at.name)||/[@:]/.test(at.name)&&!/^(xml|xlink|xmlns)/.test(at.name))n.removeAttribute(at.name);
+      const st=n.getAttribute&&n.getAttribute('style');if(st&&/url\(\s*["']?(?!data:|#|["'])/.test(st))n.setAttribute('style',await inlineUrls(st))}
+    kill.forEach(n=>n.remove());
+    cl.classList.add('_akar');
+    const bg=pageBg();if(bg===document.body){const s=getComputedStyle(bg);for(const p of['background-color','background-image','background-size','background-position','background-repeat'])cl.style.setProperty(p,s.getPropertyValue(p));N[idx.get(bg)].style.setProperty('background','none','important')}
+    cl.style.width=innerWidth+'px';cl.style.height=innerHeight+'px';cl.style.overflow='hidden';cl.style.display='block';
+    const se=document.createElement('style');se.textContent=(await css())+extra+'\n*,*::before,*::after{animation:none!important;transition:none!important}';
+    (cl.querySelector('head')||cl).append(se);
+    const xml=new XMLSerializer().serializeToString(cl).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${innerWidth}" height="${innerHeight}" style="font-size:${getComputedStyle(root).fontSize}"><foreignObject x="0" y="0" width="100%" height="100%">${xml}</foreignObject></svg>`;
+    const im=new Image;im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+    try{await im.decode()}catch(e){throw new Error('Halaman ini tidak bisa diubah menjadi gambar')}
+    if(!snap.hangat&&/@font-face/.test(cssTxt)){snap.hangat=1;bx.drawImage(im,0,0,C.W,C.H);await nap(250);bx.clearRect(0,0,C.W,C.H)}
+    bx.drawImage(im,0,0,C.W,C.H);
+    return box.transferToImageBitmap()}
+
+  async function grab(t){await maju(t);if(drawFn){paint();return createImageBitmap(own)}return snap()}
+  let last=0,shown=0;
+  function loop(){rRAF(async()=>{
+    if(!playing)return;const n=rNow(),dt=Math.min(100,n-last);last=n;
+    const D=C.dur*1000;let nv=vt+dt;
+    if(nv>=D){if(drawFn||murni())nv=drawFn?nv%D:0;else{playing=false;up({ev:'habis'});return}}
+    await step(nv);if(drawFn)paint();if(!playing)return;
+    if(n-shown>50){shown=n;up({ev:'time',t:vt/1000})}
+    loop()})}
+  addEventListener('message',e=>{const m=e.data;if(e.source!==parent||!m||m.to!==C.id)return;
+    if(m.cmd==='play'&&!playing){if(drawFn&&own.width!==C.cw){own.width=C.cw;own.height=C.ch}playing=true;last=rNow();loop()}
+    if(m.cmd==='pause')playing=false;
+    if(m.cmd==='atur'){playing=false;busy=busy.then(async()=>{
+      if(drawFn){const w=m.hi?C.W:C.cw,h=m.hi?C.H:C.ch;if(own.width!==w||own.height!==h){own.width=w;own.height=h}await step(m.t);paint()}
+      else if(m.t<vt-1&&!murni())return up({ev:'mundur',t:m.t});else await maju(m.t);
+      up({ev:'diatur'})})}
+    if(m.cmd==='grab')busy=busy.then(()=>grab(m.t)).then(b=>up({ev:'frame',n:m.n,b},[b]),x=>up({ev:'fatal',msg:String(x&&x.message||x)}))});
+  window.__mulai=async()=>{
+    try{await Promise.race([document.fonts.ready,nap(4000)])}catch(e){}
+    findDraw();sync();if(drawFn)paint();await nap(30);up({ev:'ready',draw:!!drawFn,vt})};
+  addEventListener('load',()=>window.__mulai());
+}
+
+</script>
+<script>
+/* ---------- Contoh ---------- */
+const CONTOH={
+js:`// Ombak senja, loop mulus
+function draw(ctx, time, width, height) {
+  const L = 10, a = time / L * Math.PI * 2, u = Math.min(width, height);
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, '#1d2b64'); sky.addColorStop(.55, '#f8746c'); sky.addColorStop(1, '#ffd08a');
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
+  const sx = width / 2, sy = height * .5 + Math.sin(a) * u * .02;
+  for (let i = 5; i > 0; i--) {
+    ctx.fillStyle = 'rgba(255,236,170,' + (.07 * (6 - i)) + ')';
+    ctx.beginPath(); ctx.arc(sx, sy, u * (.15 + i * .035 + Math.sin(a * 2 + i) * .006), 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = '#fff3c4'; ctx.beginPath(); ctx.arc(sx, sy, u * .15, 0, 7); ctx.fill();
+  const col = ['#c9486b', '#93366b', '#5b2a62', '#2c1b4a'];
+  col.forEach((c, k) => {
+    ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(0, height);
+    for (let x = 0; x <= width + 8; x += 8) {
+      const p = x / width * Math.PI * 2;
+      ctx.lineTo(x, height * (.6 + k * .1) + Math.sin(p * (2 + k) + a * (k % 2 ? 1 : -1) * (1 + k)) * u * .022
+        + Math.sin(p * 3 - a * 2) * u * .01);
+    }
+    ctx.lineTo(width, height); ctx.fill();
+  });
+  const bx = width * .5 + Math.sin(a) * width * .12, by = height * .69 + Math.sin(a * 2) * u * .012, s = u * .09;
+  ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.sin(a * 2 + 1) * .06);
+  ctx.fillStyle = '#fff6e5'; ctx.beginPath(); ctx.moveTo(0, -s * 1.7); ctx.lineTo(s * .95, -s * .1); ctx.lineTo(0, -s * .1); ctx.fill();
+  ctx.fillStyle = '#ffc24d'; ctx.beginPath(); ctx.moveTo(-s * .1, -s * 1.4); ctx.lineTo(-s * .8, -s * .1); ctx.lineTo(-s * .1, -s * .1); ctx.fill();
+  ctx.fillStyle = '#2c1b4a'; ctx.beginPath(); ctx.moveTo(-s * 1.1, 0); ctx.lineTo(s * 1.1, 0); ctx.lineTo(s * .7, s * .45); ctx.lineTo(-s * .7, s * .45); ctx.fill();
+  ctx.restore();
+}`,
+html:`<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body { margin: 0; height: 100vh; display: grid; place-items: center; background: transparent; perspective: 1400px; overflow: hidden; }
+  .kartu { width: 52vmin; height: 66vmin; border-radius: 5vmin; background: linear-gradient(150deg, #ff9d6c, #e0457b 60%, #7a2a8c); box-shadow: 0 4vmin 7vmin #0005; animation: putar 5s ease-in-out infinite; display: grid; place-items: center; position: relative; }
+  .kartu::before { content: ""; position: absolute; inset: 2.4vmin; border: .6vmin solid #fff8; border-radius: 3.2vmin; }
+  .hati { width: 22vmin; height: 22vmin; background: #fff4dc; clip-path: path('M0 0'); animation: detak 2.5s ease-in-out infinite; }
+  .teks { position: absolute; bottom: 8vmin; color: #fff; font: 700 5vmin system-ui, sans-serif; }
+  .titik { position: absolute; width: 3vmin; height: 3vmin; border-radius: 50%; background: #ffd34d; animation: orbit 5s linear infinite; }
+  @keyframes putar { 0%, 100% { transform: rotateY(-26deg) rotateX(8deg); } 50% { transform: rotateY(26deg) rotateX(-8deg); } }
+  @keyframes detak { 0%, 100% { transform: scale(.88); } 50% { transform: scale(1.08); } }
+  @keyframes orbit { from { transform: rotate(0) translateX(42vmin); } to { transform: rotate(360deg) translateX(42vmin); } }
+</style>
+</head>
+<body>
+  <div class="titik"></div>
+  <div class="kartu">
+    <svg class="hati" style="clip-path:none;background:none" viewBox="0 0 24 24"><path fill="#fff4dc" d="M12 21C5 15.500 2 12 2 8a5.300 5.300 0 0 1 10-2.500A5.300 5.300 0 0 1 22 8c0 4-3 7.500-10 13z"/></svg>
+    <div class="teks">Halo, Maisha</div>
+  </div>
+</body>
+</html>`,
+svg:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <g transform="translate(200 200)">
+    <g>
+      <animateTransform attributeName="transform" type="rotate" from="0" to="60" dur="5s" repeatCount="indefinite"/>
+      <g fill="#ff7fa3">
+        <ellipse cy="-85" rx="38" ry="70"/><ellipse cy="-85" rx="38" ry="70" transform="rotate(60)"/>
+        <ellipse cy="-85" rx="38" ry="70" transform="rotate(120)"/><ellipse cy="-85" rx="38" ry="70" transform="rotate(180)"/>
+        <ellipse cy="-85" rx="38" ry="70" transform="rotate(240)"/><ellipse cy="-85" rx="38" ry="70" transform="rotate(300)"/>
+      </g>
+    </g>
+    <circle r="44" fill="#ffd34d"><animate attributeName="r" values="44;52;44" dur="2.5s" repeatCount="indefinite"/></circle>
+  </g>
+  <circle r="9" fill="#5b3a8c"><animateMotion dur="5s" repeatCount="indefinite" path="M200 30a170 170 0 1 1-.1 0z"/></circle>
+</svg>`};
+
+
+CONTOH.pop=`const BG = "#fff3df";
+const COLORS = ["#e63b2e", "#1f4fd1", "#ffb81f", "#14213d", "#2aa876"];
+const D = window.DURASI || 10, TAU = Math.PI * 2;
+const rnd = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+const back = (x) => 1 + 2.70158 * (x - 1) ** 3 + 1.70158 * (x - 1) ** 2;
+const clamp = (x) => Math.max(0, Math.min(1, x));
+
+function draw(ctx, time, width, height) {
+  const w = width, h = height, t = time / D;
+  ctx.fillStyle = BG;
+  ctx.fillRect(0, 0, w, h);
+  const cell = Math.min(w, h) / 4, cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+  const ox = (w - cols * cell) / 2, oy = (h - rows * cell) / 2;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const id = j * 31 + i, delay = rnd(id) * 0.28;
+    const show = clamp((t - 0.02 - delay) / 0.07), hide = clamp((t - 0.68 - delay * 0.8) / 0.06);
+    if (!show || hide === 1) continue;
+    const s = back(show) * (1 - hide * hide), r = cell * 0.44, c = Math.floor(rnd(id + 5) * 5);
+    ctx.save();
+    ctx.translate(ox + (i + 0.5) * cell, oy + (j + 0.5) * cell);
+    ctx.scale(s, s);
+    ctx.rotate(Math.floor(rnd(id + 9) * 4) * Math.PI / 2 + Math.sin(t * TAU * 2 + id) * 0.06);
+    ctx.fillStyle = COLORS[c];
+    ctx.beginPath();
+    switch (Math.floor(rnd(id + 3) * 4)) {
+      case 0: ctx.arc(0, 0, r, 0, TAU); ctx.fill();
+        ctx.fillStyle = BG; ctx.beginPath(); ctx.arc(r * 0.3, 0, r * 0.35, 0, TAU); ctx.fill(); break;
+      case 1: ctx.moveTo(-r, r); ctx.arc(-r, r, r * 2, -Math.PI / 2, 0); ctx.fill(); break;
+      case 2: ctx.arc(0, -r / 2, r, 0, Math.PI); ctx.fill();
+        ctx.fillStyle = COLORS[(c + 2) % 5]; ctx.beginPath(); ctx.arc(0, -r / 2, r * 0.45, Math.PI, 0); ctx.fill(); break;
+      default: ctx.roundRect(-r, -r, r * 2, r * 2, r * 0.2); ctx.fill();
+        ctx.fillStyle = COLORS[(c + 1) % 5]; ctx.beginPath(); ctx.arc(0, 0, r * 0.62, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+}`;
+const TPL=[['Ombak senja','js'],['Bentuk bermunculan','pop'],['Kartu 3D (HTML)','html'],['Bunga (SVG)','svg']];
+/* ---------- Pembungkus file MP4 / MOV ---------- */
+function bungkus({mov,W,H,fps,sizes,keys,avcC,color,deltas}){
+  const n=sizes.length,ts=fps*1000,D=deltas||[[n,1000]],dur=D.reduce((s,d)=>s+d[0]*d[1],0);
+  const cat=(...a)=>{const p=a.flat().map(x=>typeof x==='string'?Uint8Array.from(x,c=>c.charCodeAt(0)):x instanceof Uint8Array?x:Uint8Array.from(x));const o=new Uint8Array(p.reduce((s,x)=>s+x.length,0));let i=0;for(const x of p){o.set(x,i);i+=x.length}return o};
+  const u8=(...v)=>Uint8Array.from(v),u16=(...v)=>{const b=new DataView(new ArrayBuffer(v.length*2));v.forEach((x,i)=>b.setUint16(i*2,x));return new Uint8Array(b.buffer)},u32=(...v)=>{const b=new DataView(new ArrayBuffer(v.length*4));v.forEach((x,i)=>b.setUint32(i*4,x));return new Uint8Array(b.buffer)};
+  const box=(t,...a)=>{const b=cat(...a);return cat(u32(b.length+8),t,b)},mat=u32(65536,0,0,0,65536,0,0,0,0x40000000);
+  const ftyp=mov?box('ftyp','qt  ',u32(512),'qt  '):box('ftyp','isom',u32(512),'isomiso2avc1mp41');
+  const ent=(t,name,...x)=>box(t,u32(0),u16(0,1),u32(0,0,0,0),u16(W,H),u32(0x480000,0x480000,0),u16(1),u8(name.length),name,new Uint8Array(31-name.length),u16(mov?32:24,65535),...x);
+  const pm={bt709:1,bt470bg:5,smpte170m:6},tr={bt709:1,smpte170m:6,'iec61966-2-1':13},mx={rgb:0,bt709:1,bt470bg:5,smpte170m:6};
+  const colr=color&&color.matrix?[box('colr','nclx',u16(pm[color.primaries]||1,tr[color.transfer]||1,mx[color.matrix]??1),u8(color.fullRange?128:0))]:[];
+  const stsd=box('stsd',u32(0,1),mov?ent('png ','PNG'):ent('avc1','',box('avcC',avcC),...colr));
+  const moov=off=>box('moov',box('mvhd',u32(0,0,0,ts,dur,65536),u16(256,0),u32(0,0),mat,u32(0,0,0,0,0,0,2)),
+    box('trak',box('tkhd',u32(3,0,0,1,0,dur,0,0,0,0),mat,u32(W*65536,H*65536)),
+      box('mdia',box('mdhd',u32(0,0,0,ts,dur),u16(mov?0:0x55c4,0)),box('hdlr',u32(0),mov?'mhlr':u32(0),'vide',u32(0,0,0),mov?u8(5):'','Video',mov?'':u8(0)),
+        box('minf',box('vmhd',u32(1,0,0)),...(mov?[box('hdlr',u32(0),'dhlr','url ',u32(0,0,0),u8(4),'Data')]:[]),box('dinf',box('dref',u32(0,1),box('url ',u32(1)))),
+          box('stbl',stsd,box('stts',u32(0,D.length,...D.flat())),...(keys&&keys.length<n?[box('stss',u32(0,keys.length),u32(...keys))]:[]),box('stsc',u32(0,1,1,n,1)),box('stsz',u32(0,0,n),u32(...sizes)),box('co64',u32(0,1,Math.floor(off/2**32),off%2**32)))))));
+  const total=sizes.reduce((a,b)=>a+b,0)+16,off=ftyp.length+moov(0).length+16;
+  return [ftyp,moov(off),cat(u32(1),'mdat',u32(Math.floor(total/2**32),total%2**32))]}
+
+</script>
+<script id="tracer">/* imagetracerjs 1.2.6, domain publik (Unlicense), András Jankovics */
+/*
+	imagetracer.js version 1.2.6
+	Simple raster image tracer and vectorizer written in JavaScript.
+	andras@jankovics.net
+*/
+
+/*
+
+The Unlicense / PUBLIC DOMAIN
+
+This is free and unencumbered software released into the public domain.
+
+Anyone is free to copy, modify, publish, use, compile, sell, or
+distribute this software, either in source code form or as a compiled
+binary, for any purpose, commercial or non-commercial, and by any
+means.
+
+In jurisdictions that recognize copyright laws, the author or authors
+of this software dedicate any and all copyright interest in the
+software to the public domain. We make this dedication for the benefit
+of the public at large and to the detriment of our heirs and
+successors. We intend this dedication to be an overt act of
+relinquishment in perpetuity of all present and future rights to this
+software under copyright law.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
+ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+For more information, please refer to http://unlicense.org/
+
+*/
+
+(function(){ 'use strict';
+
+function ImageTracer(){
+	var _this = this;
+
+	this.versionnumber = '1.2.6',
+	
+	////////////////////////////////////////////////////////////
+	//
+	//  API
+	//
+	////////////////////////////////////////////////////////////
+	
+	// Loading an image from a URL, tracing when loaded,
+	// then executing callback with the scaled svg string as argument
+	this.imageToSVG = function( url, callback, options ){
+		options = _this.checkoptions(options);
+		// loading image, tracing and callback
+		_this.loadImage(
+			url,
+			function(canvas){
+				callback(
+					_this.imagedataToSVG( _this.getImgdata(canvas), options )
+				);
+			},
+			options
+		);
+	},// End of imageToSVG()
+	
+	// Tracing imagedata, then returning the scaled svg string
+	this.imagedataToSVG = function( imgd, options ){
+		options = _this.checkoptions(options);
+		// tracing imagedata
+		var td = _this.imagedataToTracedata( imgd, options );
+		// returning SVG string
+		return _this.getsvgstring(td, options);
+	},// End of imagedataToSVG()
+	
+	// Loading an image from a URL, tracing when loaded,
+	// then executing callback with tracedata as argument
+	this.imageToTracedata = function( url, callback, options ){
+		options = _this.checkoptions(options);
+		// loading image, tracing and callback
+		_this.loadImage(
+				url,
+				function(canvas){
+					callback(
+						_this.imagedataToTracedata( _this.getImgdata(canvas), options )
+					);
+				},
+				options
+		);
+	},// End of imageToTracedata()
+	
+	// Tracing imagedata, then returning tracedata (layers with paths, palette, image size)
+	this.imagedataToTracedata = function( imgd, options ){
+		options = _this.checkoptions(options);
+		
+		// 1. Color quantization
+		var ii = _this.colorquantization( imgd, options );
+		
+		if(options.layering === 0){// Sequential layering
+			
+			// create tracedata object
+			var tracedata = {
+				layers : [],
+				palette : ii.palette,
+				width : ii.array[0].length-2,
+				height : ii.array.length-2
+			};
+			
+			// Loop to trace each color layer
+			for(var colornum=0; colornum<ii.palette.length; colornum++){
+				
+				// layeringstep -> pathscan -> internodes -> batchtracepaths
+				var tracedlayer =
+					_this.batchtracepaths(
+							
+						_this.internodes(
+								
+							_this.pathscan(
+								_this.layeringstep( ii, colornum ),
+								options.pathomit
+							),
+							
+							options
+							
+						),
+						
+						options.ltres,
+						options.qtres
+						
+					);
+				
+				// adding traced layer
+				tracedata.layers.push(tracedlayer);
+				
+			}// End of color loop
+			
+		}else{// Parallel layering
+			// 2. Layer separation and edge detection
+			var ls = _this.layering( ii );
+			
+			// Optional edge node visualization
+			if(options.layercontainerid){ _this.drawLayers( ls, _this.specpalette, options.scale, options.layercontainerid ); }
+			
+			// 3. Batch pathscan
+			var bps = _this.batchpathscan( ls, options.pathomit );
+			
+			// 4. Batch interpollation
+			var bis = _this.batchinternodes( bps, options );
+			
+			// 5. Batch tracing and creating tracedata object
+			var tracedata = {
+				layers : _this.batchtracelayers( bis, options.ltres, options.qtres ),
+				palette : ii.palette,
+				width : imgd.width,
+				height : imgd.height
+			};
+			
+		}// End of parallel layering
+		
+		// return tracedata
+		return tracedata;
+		
+	},// End of imagedataToTracedata()
+	
+	this.optionpresets = {
+		'default': {
+			
+			// Tracing
+			corsenabled : false,
+			ltres : 1,
+			qtres : 1,
+			pathomit : 8,
+			rightangleenhance : true,
+			
+			// Color quantization
+			colorsampling : 2,
+			numberofcolors : 16,
+			mincolorratio : 0,
+			colorquantcycles : 3,
+			
+			// Layering method
+			layering : 0,
+			
+			// SVG rendering
+			strokewidth : 1,
+			linefilter : false,
+			scale : 1,
+			roundcoords : 1,
+			viewbox : false,
+			desc : false,
+			lcpr : 0,
+			qcpr : 0,
+			
+			// Blur
+			blurradius : 0,
+			blurdelta : 20
+			
+		},
+		'posterized1': { colorsampling:0, numberofcolors:2 },
+		'posterized2': { numberofcolors:4, blurradius:5 },
+		'curvy': { ltres:0.01, linefilter:true, rightangleenhance:false },
+		'sharp': { qtres:0.01, linefilter:false },
+		'detailed': { pathomit:0, roundcoords:2, ltres:0.5, qtres:0.5, numberofcolors:64 },
+		'smoothed': { blurradius:5, blurdelta: 64 },
+		'grayscale': { colorsampling:0, colorquantcycles:1, numberofcolors:7 },
+		'fixedpalette': { colorsampling:0, colorquantcycles:1, numberofcolors:27 },
+		'randomsampling1': { colorsampling:1, numberofcolors:8 },
+		'randomsampling2': { colorsampling:1, numberofcolors:64 },
+		'artistic1': { colorsampling:0, colorquantcycles:1, pathomit:0, blurradius:5, blurdelta: 64, ltres:0.01, linefilter:true, numberofcolors:16, strokewidth:2 },
+		'artistic2': { qtres:0.01, colorsampling:0, colorquantcycles:1, numberofcolors:4, strokewidth:0 },
+		'artistic3': { qtres:10, ltres:10, numberofcolors:8 },
+		'artistic4': { qtres:10, ltres:10, numberofcolors:64, blurradius:5, blurdelta: 256, strokewidth:2 },
+		'posterized3': { ltres: 1, qtres: 1, pathomit: 20, rightangleenhance: true, colorsampling: 0, numberofcolors: 3,
+			mincolorratio: 0, colorquantcycles: 3, blurradius: 3, blurdelta: 20, strokewidth: 0, linefilter: false,
+			roundcoords: 1, pal: [ { r: 0, g: 0, b: 100, a: 255 }, { r: 255, g: 255, b: 255, a: 255 } ] }
+	},// End of optionpresets
+	
+	// creating options object, setting defaults for missing values
+	this.checkoptions = function(options){
+		options = options || {};
+		// Option preset
+		if(typeof options === 'string'){
+			options = options.toLowerCase();
+			if( _this.optionpresets[options] ){ options = _this.optionpresets[options]; }else{ options = {}; }
+		}
+		// Defaults
+		var ok = Object.keys(_this.optionpresets['default']);
+		for(var k=0; k<ok.length; k++){
+			if(!options.hasOwnProperty(ok[k])){ options[ok[k]] = _this.optionpresets['default'][ok[k]]; }
+		}
+		// options.pal is not defined here, the custom palette should be added externally: options.pal = [ { 'r':0, 'g':0, 'b':0, 'a':255 }, {...}, ... ];
+		// options.layercontainerid is not defined here, can be added externally: options.layercontainerid = 'mydiv'; ... <div id="mydiv"></div>
+		return options;
+	},// End of checkoptions()
+	
+	////////////////////////////////////////////////////////////
+	//
+	//  Vectorizing functions
+	//
+	////////////////////////////////////////////////////////////
+	
+	// 1. Color quantization
+	// Using a form of k-means clustering repeatead options.colorquantcycles times. http://en.wikipedia.org/wiki/Color_quantization
+	this.colorquantization = function( imgd, options ){
+		var arr = [], idx=0, cd,cdl,ci, paletteacc = [], pixelnum = imgd.width * imgd.height, i, j, k, cnt, palette;
+		
+		// imgd.data must be RGBA, not just RGB
+		if( imgd.data.length < pixelnum * 4 ){
+			var newimgddata = new Uint8ClampedArray(pixelnum * 4);
+			for(var pxcnt = 0; pxcnt < pixelnum ; pxcnt++){
+				newimgddata[pxcnt*4  ] = imgd.data[pxcnt*3  ];
+				newimgddata[pxcnt*4+1] = imgd.data[pxcnt*3+1];
+				newimgddata[pxcnt*4+2] = imgd.data[pxcnt*3+2];
+				newimgddata[pxcnt*4+3] = 255;
+			}
+			imgd.data = newimgddata;
+		}// End of RGBA imgd.data check
+		
+		// Filling arr (color index array) with -1
+		for( j=0; j<imgd.height+2; j++ ){ arr[j]=[]; for(i=0; i<imgd.width+2 ; i++){ arr[j][i] = -1; } }
+		
+		// Use custom palette if pal is defined or sample / generate custom length palette
+		if(options.pal){
+			palette = options.pal;
+		}else if(options.colorsampling === 0){
+			palette = _this.generatepalette(options.numberofcolors);
+		}else if(options.colorsampling === 1){
+			palette = _this.samplepalette( options.numberofcolors, imgd );
+		}else{
+			palette = _this.samplepalette2( options.numberofcolors, imgd );
+		}
+		
+		// Selective Gaussian blur preprocessing
+		if( options.blurradius > 0 ){ imgd = _this.blur( imgd, options.blurradius, options.blurdelta ); }
+		
+		// Repeat clustering step options.colorquantcycles times
+		for( cnt=0; cnt < options.colorquantcycles; cnt++ ){
+			
+			// Average colors from the second iteration
+			if(cnt>0){
+				// averaging paletteacc for palette
+				for( k=0; k < palette.length; k++ ){
+					
+					// averaging
+					if( paletteacc[k].n > 0 ){
+						palette[k] = {  r: Math.floor( paletteacc[k].r / paletteacc[k].n ),
+										g: Math.floor( paletteacc[k].g / paletteacc[k].n ),
+										b: Math.floor( paletteacc[k].b / paletteacc[k].n ),
+										a:  Math.floor( paletteacc[k].a / paletteacc[k].n ) };
+					}
+					
+					// Randomizing a color, if there are too few pixels and there will be a new cycle
+					if( ( paletteacc[k].n/pixelnum < options.mincolorratio ) && ( cnt < options.colorquantcycles-1 ) ){
+						palette[k] = {  r: Math.floor(Math.random()*255),
+										g: Math.floor(Math.random()*255),
+										b: Math.floor(Math.random()*255),
+										a: Math.floor(Math.random()*255) };
+					}
+					
+				}// End of palette loop
+			}// End of Average colors from the second iteration
+			
+			// Reseting palette accumulator for averaging
+			for( i=0; i < palette.length; i++ ){ paletteacc[i] = { r:0, g:0, b:0, a:0, n:0 }; }
+			
+			// loop through all pixels
+			for( j=0; j < imgd.height; j++ ){
+				for( i=0; i < imgd.width; i++ ){
+					
+					// pixel index
+					idx = (j*imgd.width+i)*4;
+					
+					// find closest color from palette by measuring (rectilinear) color distance between this pixel and all palette colors
+					ci=0; cdl = 1024; // 4 * 256 is the maximum RGBA distance
+					for( k=0; k<palette.length; k++ ){
+						
+						// In my experience, https://en.wikipedia.org/wiki/Rectilinear_distance works better than https://en.wikipedia.org/wiki/Euclidean_distance
+						cd = Math.abs(palette[k].r-imgd.data[idx]) + Math.abs(palette[k].g-imgd.data[idx+1]) + Math.abs(palette[k].b-imgd.data[idx+2]) + Math.abs(palette[k].a-imgd.data[idx+3]);
+						
+						// Remember this color if this is the closest yet
+						if(cd<cdl){ cdl = cd; ci = k; }
+						
+					}// End of palette loop
+					
+					// add to palettacc
+					paletteacc[ci].r += imgd.data[idx  ];
+					paletteacc[ci].g += imgd.data[idx+1];
+					paletteacc[ci].b += imgd.data[idx+2];
+					paletteacc[ci].a += imgd.data[idx+3];
+					paletteacc[ci].n++;
+					
+					// update the indexed color array
+					arr[j+1][i+1] = ci;
+					
+				}// End of i loop
+			}// End of j loop
+			
+		}// End of Repeat clustering step options.colorquantcycles times
+		
+		return { array:arr, palette:palette };
+		
+	},// End of colorquantization()
+	
+	// Sampling a palette from imagedata
+	this.samplepalette = function( numberofcolors, imgd ){
+		var idx, palette=[];
+		for(var i=0; i<numberofcolors; i++){
+			idx = Math.floor( Math.random() * imgd.data.length / 4 ) * 4;
+			palette.push({ r:imgd.data[idx  ], g:imgd.data[idx+1], b:imgd.data[idx+2], a:imgd.data[idx+3] });
+		}
+		return palette;
+	},// End of samplepalette()
+	
+	// Deterministic sampling a palette from imagedata: rectangular grid
+	this.samplepalette2 = function( numberofcolors, imgd ){
+		var idx, palette=[], ni = Math.ceil(Math.sqrt(numberofcolors)), nj = Math.ceil(numberofcolors/ni),
+			vx = imgd.width / (ni+1), vy = imgd.height / (nj+1);
+		for(var j=0; j<nj; j++){
+			for(var i=0; i<ni; i++){
+				if(palette.length === numberofcolors){
+					break;
+				}else{
+					idx = Math.floor( ((j+1)*vy) * imgd.width + ((i+1)*vx) ) * 4;
+					palette.push( { r:imgd.data[idx], g:imgd.data[idx+1], b:imgd.data[idx+2], a:imgd.data[idx+3] } );
+				}
+			}
+		}
+		return palette;
+	},// End of samplepalette2()
+	
+	// Generating a palette with numberofcolors
+	this.generatepalette = function(numberofcolors){
+		var palette = [], rcnt, gcnt, bcnt;
+		if(numberofcolors<8){
+			
+			// Grayscale
+			var graystep = Math.floor(255/(numberofcolors-1));
+			for(var i=0; i<numberofcolors; i++){ palette.push({ r:i*graystep, g:i*graystep, b:i*graystep, a:255 }); }
+			
+		}else{
+			
+			// RGB color cube
+			var colorqnum = Math.floor(Math.pow(numberofcolors, 1/3)), // Number of points on each edge on the RGB color cube
+				colorstep = Math.floor(255/(colorqnum-1)), // distance between points
+				rndnum = numberofcolors - colorqnum*colorqnum*colorqnum; // number of random colors
+			
+			for(rcnt=0; rcnt<colorqnum; rcnt++){
+				for(gcnt=0; gcnt<colorqnum; gcnt++){
+					for(bcnt=0; bcnt<colorqnum; bcnt++){
+						palette.push( { r:rcnt*colorstep, g:gcnt*colorstep, b:bcnt*colorstep, a:255 } );
+					}// End of blue loop
+				}// End of green loop
+			}// End of red loop
+			
+			// Rest is random
+			for(rcnt=0; rcnt<rndnum; rcnt++){ palette.push({ r:Math.floor(Math.random()*255), g:Math.floor(Math.random()*255), b:Math.floor(Math.random()*255), a:Math.floor(Math.random()*255) }); }
+
+		}// End of numberofcolors check
+		
+		return palette;
+	},// End of generatepalette()
+		
+	// 2. Layer separation and edge detection
+	// Edge node types ( ▓: this layer or 1; ░: not this layer or 0 )
+	// 12  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓
+	// 48  ░░  ░░  ░░  ░░  ░▓  ░▓  ░▓  ░▓  ▓░  ▓░  ▓░  ▓░  ▓▓  ▓▓  ▓▓  ▓▓
+	//     0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15
+	this.layering = function(ii){
+		// Creating layers for each indexed color in arr
+		var layers = [], val=0, ah = ii.array.length, aw = ii.array[0].length, n1,n2,n3,n4,n5,n6,n7,n8, i, j, k;
+		
+		// Create layers
+		for(k=0; k<ii.palette.length; k++){
+			layers[k] = [];
+			for(j=0; j<ah; j++){
+				layers[k][j] = [];
+				for(i=0; i<aw; i++){
+					layers[k][j][i]=0;
+				}
+			}
+		}
+		
+		// Looping through all pixels and calculating edge node type
+		for(j=1; j<ah-1; j++){
+			for(i=1; i<aw-1; i++){
+				
+				// This pixel's indexed color
+				val = ii.array[j][i];
+				
+				// Are neighbor pixel colors the same?
+				n1 = ii.array[j-1][i-1]===val ? 1 : 0;
+				n2 = ii.array[j-1][i  ]===val ? 1 : 0;
+				n3 = ii.array[j-1][i+1]===val ? 1 : 0;
+				n4 = ii.array[j  ][i-1]===val ? 1 : 0;
+				n5 = ii.array[j  ][i+1]===val ? 1 : 0;
+				n6 = ii.array[j+1][i-1]===val ? 1 : 0;
+				n7 = ii.array[j+1][i  ]===val ? 1 : 0;
+				n8 = ii.array[j+1][i+1]===val ? 1 : 0;
+				
+				// this pixel's type and looking back on previous pixels
+				layers[val][j+1][i+1] = 1 + n5 * 2 + n8 * 4 + n7 * 8 ;
+				if(!n4){ layers[val][j+1][i  ] = 0 + 2 + n7 * 4 + n6 * 8 ; }
+				if(!n2){ layers[val][j  ][i+1] = 0 + n3*2 + n5 * 4 + 8 ; }
+				if(!n1){ layers[val][j  ][i  ] = 0 + n2*2 + 4 + n4 * 8 ; }
+				
+			}// End of i loop
+		}// End of j loop
+		
+		return layers;
+	},// End of layering()
+	
+	// 2. Layer separation and edge detection
+	// Edge node types ( ▓: this layer or 1; ░: not this layer or 0 )
+	// 12  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓  ░░  ▓░  ░▓  ▓▓
+	// 48  ░░  ░░  ░░  ░░  ░▓  ░▓  ░▓  ░▓  ▓░  ▓░  ▓░  ▓░  ▓▓  ▓▓  ▓▓  ▓▓
+	//     0   1   2   3   4   5   6   7   8   9   10  11  12  13  14  15
+	this.layeringstep = function(ii,cnum){
+		// Creating layers for each indexed color in arr
+		var layer = [], val=0, ah = ii.array.length, aw = ii.array[0].length, n1,n2,n3,n4,n5,n6,n7,n8, i, j, k;
+		
+		// Create layer
+		for(j=0; j<ah; j++){
+			layer[j] = [];
+			for(i=0; i<aw; i++){
+				layer[j][i]=0;
+			}
+		}
+		
+		// Looping through all pixels and calculating edge node type
+		for(j=1; j<ah; j++){
+			for(i=1; i<aw; i++){
+				layer[j][i] =
+					( ii.array[j-1][i-1]===cnum ? 1 : 0 ) +
+					( ii.array[j-1][i]===cnum ? 2 : 0 ) +
+					( ii.array[j][i-1]===cnum ? 8 : 0 ) +
+					( ii.array[j][i]===cnum ? 4 : 0 )
+				;
+			}// End of i loop
+		}// End of j loop
+			
+		return layer;
+	},// End of layeringstep()
+	
+	// Point in polygon test
+	this.pointinpoly = function( p, pa ){
+		var isin=false;
+
+		for(var i=0,j=pa.length-1; i<pa.length; j=i++){
+			isin =
+				( ((pa[i].y > p.y) !== (pa[j].y > p.y)) && (p.x < (pa[j].x - pa[i].x) * (p.y - pa[i].y) / (pa[j].y - pa[i].y) + pa[i].x) )
+				? !isin : isin;
+		}
+
+		return isin;
+	},
+	
+	// Lookup tables for pathscan
+	// pathscan_combined_lookup[ arr[py][px] ][ dir ] = [nextarrpypx, nextdir, deltapx, deltapy];
+	this.pathscan_combined_lookup = [
+		[[-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1]],// arr[py][px]===0 is invalid
+		[[ 0, 1, 0,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [ 0, 2,-1, 0]],
+		[[-1,-1,-1,-1], [-1,-1,-1,-1], [ 0, 1, 0,-1], [ 0, 0, 1, 0]],
+		[[ 0, 0, 1, 0], [-1,-1,-1,-1], [ 0, 2,-1, 0], [-1,-1,-1,-1]],
+		
+		[[-1,-1,-1,-1], [ 0, 0, 1, 0], [ 0, 3, 0, 1], [-1,-1,-1,-1]],
+		[[13, 3, 0, 1], [13, 2,-1, 0], [ 7, 1, 0,-1], [ 7, 0, 1, 0]],
+		[[-1,-1,-1,-1], [ 0, 1, 0,-1], [-1,-1,-1,-1], [ 0, 3, 0, 1]],
+		[[ 0, 3, 0, 1], [ 0, 2,-1, 0], [-1,-1,-1,-1], [-1,-1,-1,-1]],
+		
+		[[ 0, 3, 0, 1], [ 0, 2,-1, 0], [-1,-1,-1,-1], [-1,-1,-1,-1]],
+		[[-1,-1,-1,-1], [ 0, 1, 0,-1], [-1,-1,-1,-1], [ 0, 3, 0, 1]],
+		[[11, 1, 0,-1], [14, 0, 1, 0], [14, 3, 0, 1], [11, 2,-1, 0]],
+		[[-1,-1,-1,-1], [ 0, 0, 1, 0], [ 0, 3, 0, 1], [-1,-1,-1,-1]],
+		
+		[[ 0, 0, 1, 0], [-1,-1,-1,-1], [ 0, 2,-1, 0], [-1,-1,-1,-1]],
+		[[-1,-1,-1,-1], [-1,-1,-1,-1], [ 0, 1, 0,-1], [ 0, 0, 1, 0]],
+		[[ 0, 1, 0,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [ 0, 2,-1, 0]],
+		[[-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1], [-1,-1,-1,-1]]// arr[py][px]===15 is invalid
+	],
+
+	// 3. Walking through an edge node array, discarding edge node types 0 and 15 and creating paths from the rest.
+	// Walk directions (dir): 0 > ; 1 ^ ; 2 < ; 3 v 
+	this.pathscan = function( arr, pathomit ){
+		var paths=[], pacnt=0, pcnt=0, px=0, py=0, w = arr[0].length, h = arr.length,
+			dir=0, pathfinished=true, holepath=false, lookuprow;
+		
+		for(var j=0; j<h; j++){
+			for(var i=0; i<w; i++){
+				if( (arr[j][i] == 4) || ( arr[j][i] == 11) ){ // Other values are not valid
+					
+					// Init
+					px = i; py = j;
+					paths[pacnt] = {};
+					paths[pacnt].points = [];
+					paths[pacnt].boundingbox = [px,py,px,py];
+					paths[pacnt].holechildren = [];
+					pathfinished = false;
+					pcnt=0;
+					holepath = (arr[j][i]==11);
+					dir = 1;
+
+					// Path points loop
+					while(!pathfinished){
+						
+						// New path point
+						paths[pacnt].points[pcnt] = {};
+						paths[pacnt].points[pcnt].x = px-1;
+						paths[pacnt].points[pcnt].y = py-1;
+						paths[pacnt].points[pcnt].t = arr[py][px];
+						
+						// Bounding box
+						if( (px-1) < paths[pacnt].boundingbox[0] ){ paths[pacnt].boundingbox[0] = px-1; }
+						if( (px-1) > paths[pacnt].boundingbox[2] ){ paths[pacnt].boundingbox[2] = px-1; }
+						if( (py-1) < paths[pacnt].boundingbox[1] ){ paths[pacnt].boundingbox[1] = py-1; }
+						if( (py-1) > paths[pacnt].boundingbox[3] ){ paths[pacnt].boundingbox[3] = py-1; }
+						
+						// Next: look up the replacement, direction and coordinate changes = clear this cell, turn if required, walk forward
+						lookuprow = _this.pathscan_combined_lookup[ arr[py][px] ][ dir ];
+						arr[py][px] = lookuprow[0]; dir = lookuprow[1]; px += lookuprow[2]; py += lookuprow[3];
+
+						// Close path
+						if( (px-1 === paths[pacnt].points[0].x ) && ( py-1 === paths[pacnt].points[0].y ) ){
+							pathfinished = true;
+							
+							// Discarding paths shorter than pathomit
+							if( paths[pacnt].points.length < pathomit ){
+								paths.pop();
+							}else{
+							
+								paths[pacnt].isholepath = holepath ? true : false;
+								
+								// Finding the parent shape for this hole
+								if(holepath){
+									
+									var parentidx = 0, parentbbox = [-1,-1,w+1,h+1];
+									for(var parentcnt=0; parentcnt < pacnt; parentcnt++){
+										if( (!paths[parentcnt].isholepath) &&
+											_this.boundingboxincludes( paths[parentcnt].boundingbox , paths[pacnt].boundingbox ) &&
+											_this.boundingboxincludes( parentbbox , paths[parentcnt].boundingbox ) &&
+											_this.pointinpoly( paths[pacnt].points[0], paths[parentcnt].points )
+										){
+											parentidx = parentcnt;
+											parentbbox = paths[parentcnt].boundingbox;
+										}
+									}
+									
+									paths[parentidx].holechildren.push( pacnt );
+									
+								}// End of holepath parent finding
+								
+								pacnt++;
+							
+							}
+							
+						}// End of Close path
+						
+						pcnt++;
+						
+					}// End of Path points loop
+					
+				}// End of Follow path
+				
+			}// End of i loop
+		}// End of j loop
+		
+		return paths;
+	},// End of pathscan()
+	
+	this.boundingboxincludes = function( parentbbox, childbbox ){
+		return ( ( parentbbox[0] < childbbox[0] ) && ( parentbbox[1] < childbbox[1] ) && ( parentbbox[2] > childbbox[2] ) && ( parentbbox[3] > childbbox[3] ) );
+	},// End of boundingboxincludes()
+	
+	// 3. Batch pathscan
+	this.batchpathscan = function( layers, pathomit ){
+		var bpaths = [];
+		for(var k in layers){
+			if(!layers.hasOwnProperty(k)){ continue; }
+			bpaths[k] = _this.pathscan( layers[k], pathomit );
+		}
+		return bpaths;
+	},
+	
+	// 4. interpollating between path points for nodes with 8 directions ( East, SouthEast, S, SW, W, NW, N, NE )
+	this.internodes = function( paths, options ){
+		var ins = [], palen=0, nextidx=0, nextidx2=0, previdx=0, previdx2=0, pacnt, pcnt;
+		
+		// paths loop
+		for(pacnt=0; pacnt<paths.length; pacnt++){
+			
+			ins[pacnt] = {};
+			ins[pacnt].points = [];
+			ins[pacnt].boundingbox = paths[pacnt].boundingbox;
+			ins[pacnt].holechildren = paths[pacnt].holechildren;
+			ins[pacnt].isholepath = paths[pacnt].isholepath;
+			palen = paths[pacnt].points.length;
+			
+			// pathpoints loop
+			for(pcnt=0; pcnt<palen; pcnt++){
+			
+				// next and previous point indexes
+				nextidx = (pcnt+1)%palen; nextidx2 = (pcnt+2)%palen; previdx = (pcnt-1+palen)%palen; previdx2 = (pcnt-2+palen)%palen;
+				
+				// right angle enhance
+				if( options.rightangleenhance && _this.testrightangle( paths[pacnt], previdx2, previdx, pcnt, nextidx, nextidx2 ) ){
+					
+					// Fix previous direction
+					if(ins[pacnt].points.length > 0){
+						ins[pacnt].points[ ins[pacnt].points.length-1 ].linesegment = _this.getdirection(
+								ins[pacnt].points[ ins[pacnt].points.length-1 ].x,
+								ins[pacnt].points[ ins[pacnt].points.length-1 ].y,
+								paths[pacnt].points[pcnt].x,
+								paths[pacnt].points[pcnt].y
+							);
+					}
+					
+					// This corner point
+					ins[pacnt].points.push({
+						x : paths[pacnt].points[pcnt].x,
+						y : paths[pacnt].points[pcnt].y,
+						linesegment : _this.getdirection(
+								paths[pacnt].points[pcnt].x,
+								paths[pacnt].points[pcnt].y,
+								(( paths[pacnt].points[pcnt].x + paths[pacnt].points[nextidx].x ) /2),
+								(( paths[pacnt].points[pcnt].y + paths[pacnt].points[nextidx].y ) /2)
+							)
+					});
+					
+				}// End of right angle enhance
+				
+				// interpolate between two path points
+				ins[pacnt].points.push({
+					x : (( paths[pacnt].points[pcnt].x + paths[pacnt].points[nextidx].x ) /2),
+					y : (( paths[pacnt].points[pcnt].y + paths[pacnt].points[nextidx].y ) /2),
+					linesegment : _this.getdirection(
+							(( paths[pacnt].points[pcnt].x + paths[pacnt].points[nextidx].x ) /2),
+							(( paths[pacnt].points[pcnt].y + paths[pacnt].points[nextidx].y ) /2),
+							(( paths[pacnt].points[nextidx].x + paths[pacnt].points[nextidx2].x ) /2),
+							(( paths[pacnt].points[nextidx].y + paths[pacnt].points[nextidx2].y ) /2)
+						)
+				});
+				
+			}// End of pathpoints loop
+						
+		}// End of paths loop
+		
+		return ins;
+	},// End of internodes()
+	
+	this.testrightangle = function( path, idx1, idx2, idx3, idx4, idx5 ){
+		return ( (( path.points[idx3].x === path.points[idx1].x) &&
+				  ( path.points[idx3].x === path.points[idx2].x) &&
+				  ( path.points[idx3].y === path.points[idx4].y) &&
+				  ( path.points[idx3].y === path.points[idx5].y)
+				 ) ||
+				 (( path.points[idx3].y === path.points[idx1].y) &&
+				  ( path.points[idx3].y === path.points[idx2].y) &&
+				  ( path.points[idx3].x === path.points[idx4].x) &&
+				  ( path.points[idx3].x === path.points[idx5].x)
+				 )
+		);
+	},// End of testrightangle()
+	
+	this.getdirection = function( x1, y1, x2, y2 ){
+		var val = 8;
+		if(x1 < x2){
+			if     (y1 < y2){ val = 1; }// SouthEast
+			else if(y1 > y2){ val = 7; }// NE
+			else            { val = 0; }// E
+		}else if(x1 > x2){
+			if     (y1 < y2){ val = 3; }// SW
+			else if(y1 > y2){ val = 5; }// NW
+			else            { val = 4; }// W
+		}else{
+			if     (y1 < y2){ val = 2; }// S
+			else if(y1 > y2){ val = 6; }// N
+			else            { val = 8; }// center, this should not happen
+		}
+		return val;
+	},// End of getdirection()
+	
+	// 4. Batch interpollation
+	this.batchinternodes = function( bpaths, options ){
+		var binternodes = [];
+		for (var k in bpaths) {
+			if(!bpaths.hasOwnProperty(k)){ continue; }
+			binternodes[k] = _this.internodes(bpaths[k], options);
+		}
+		return binternodes;
+	},
+	
+	// 5. tracepath() : recursively trying to fit straight and quadratic spline segments on the 8 direction internode path
+	
+	// 5.1. Find sequences of points with only 2 segment types
+	// 5.2. Fit a straight line on the sequence
+	// 5.3. If the straight line fails (distance error > ltres), find the point with the biggest error
+	// 5.4. Fit a quadratic spline through errorpoint (project this to get controlpoint), then measure errors on every point in the sequence
+	// 5.5. If the spline fails (distance error > qtres), find the point with the biggest error, set splitpoint = fitting point
+	// 5.6. Split sequence and recursively apply 5.2. - 5.6. to startpoint-splitpoint and splitpoint-endpoint sequences
+	
+	this.tracepath = function( path, ltres, qtres ){
+		var pcnt=0, segtype1, segtype2, seqend, smp = {};
+		smp.segments = [];
+		smp.boundingbox = path.boundingbox;
+		smp.holechildren = path.holechildren;
+		smp.isholepath = path.isholepath;
+		
+		while(pcnt < path.points.length){
+			// 5.1. Find sequences of points with only 2 segment types
+			segtype1 = path.points[pcnt].linesegment; segtype2 = -1; seqend=pcnt+1;
+			while(
+				((path.points[seqend].linesegment === segtype1) || (path.points[seqend].linesegment === segtype2) || (segtype2 === -1))
+				&& (seqend < path.points.length-1) ){
+				
+				if((path.points[seqend].linesegment!==segtype1) && (segtype2===-1)){ segtype2 = path.points[seqend].linesegment; }
+				seqend++;
+				
+			}
+			if(seqend === path.points.length-1){ seqend = 0; }
+
+			// 5.2. - 5.6. Split sequence and recursively apply 5.2. - 5.6. to startpoint-splitpoint and splitpoint-endpoint sequences
+			smp.segments = smp.segments.concat( _this.fitseq(path, ltres, qtres, pcnt, seqend) );
+			
+			// forward pcnt;
+			if(seqend>0){ pcnt = seqend; }else{ pcnt = path.points.length; }
+			
+		}// End of pcnt loop
+		
+		return smp;
+	},// End of tracepath()
+		
+	// 5.2. - 5.6. recursively fitting a straight or quadratic line segment on this sequence of path nodes,
+	// called from tracepath()
+	this.fitseq = function( path, ltres, qtres, seqstart, seqend ){
+		// return if invalid seqend
+		if( (seqend>path.points.length) || (seqend<0) ){ return []; }
+		// variables
+		var errorpoint=seqstart, errorval=0, curvepass=true, px, py, dist2;
+		var tl = (seqend-seqstart); if(tl<0){ tl += path.points.length; }
+		var vx = (path.points[seqend].x-path.points[seqstart].x) / tl,
+			vy = (path.points[seqend].y-path.points[seqstart].y) / tl;
+		
+		// 5.2. Fit a straight line on the sequence
+		var pcnt = (seqstart+1) % path.points.length, pl;
+		while(pcnt != seqend){
+			pl = pcnt-seqstart; if(pl<0){ pl += path.points.length; }
+			px = path.points[seqstart].x + vx * pl; py = path.points[seqstart].y + vy * pl;
+			dist2 = (path.points[pcnt].x-px)*(path.points[pcnt].x-px) + (path.points[pcnt].y-py)*(path.points[pcnt].y-py);
+			if(dist2>ltres){curvepass=false;}
+			if(dist2>errorval){ errorpoint=pcnt; errorval=dist2; }
+			pcnt = (pcnt+1)%path.points.length;
+		}
+		// return straight line if fits
+		if(curvepass){ return [{ type:'L', x1:path.points[seqstart].x, y1:path.points[seqstart].y, x2:path.points[seqend].x, y2:path.points[seqend].y }]; }
+		
+		// 5.3. If the straight line fails (distance error>ltres), find the point with the biggest error
+		var fitpoint = errorpoint; curvepass = true; errorval = 0;
+		
+		// 5.4. Fit a quadratic spline through this point, measure errors on every point in the sequence
+		// helpers and projecting to get control point
+		var t=(fitpoint-seqstart)/tl, t1=(1-t)*(1-t), t2=2*(1-t)*t, t3=t*t;
+		var cpx = (t1*path.points[seqstart].x + t3*path.points[seqend].x - path.points[fitpoint].x)/-t2 ,
+			cpy = (t1*path.points[seqstart].y + t3*path.points[seqend].y - path.points[fitpoint].y)/-t2 ;
+		
+		// Check every point
+		pcnt = seqstart+1;
+		while(pcnt != seqend){
+			t=(pcnt-seqstart)/tl; t1=(1-t)*(1-t); t2=2*(1-t)*t; t3=t*t;
+			px = t1 * path.points[seqstart].x + t2 * cpx + t3 * path.points[seqend].x;
+			py = t1 * path.points[seqstart].y + t2 * cpy + t3 * path.points[seqend].y;
+			
+			dist2 = (path.points[pcnt].x-px)*(path.points[pcnt].x-px) + (path.points[pcnt].y-py)*(path.points[pcnt].y-py);
+			
+			if(dist2>qtres){curvepass=false;}
+			if(dist2>errorval){ errorpoint=pcnt; errorval=dist2; }
+			pcnt = (pcnt+1)%path.points.length;
+		}
+		// return spline if fits
+		if(curvepass){ return [{ type:'Q', x1:path.points[seqstart].x, y1:path.points[seqstart].y, x2:cpx, y2:cpy, x3:path.points[seqend].x, y3:path.points[seqend].y }]; }
+		// 5.5. If the spline fails (distance error>qtres), find the point with the biggest error
+		var splitpoint = fitpoint; // Earlier: Math.floor((fitpoint + errorpoint)/2);
+		
+		// 5.6. Split sequence and recursively apply 5.2. - 5.6. to startpoint-splitpoint and splitpoint-endpoint sequences
+		return _this.fitseq( path, ltres, qtres, seqstart, splitpoint ).concat(
+				_this.fitseq( path, ltres, qtres, splitpoint, seqend ) );
+		
+	},// End of fitseq()
+	
+	// 5. Batch tracing paths
+	this.batchtracepaths = function(internodepaths,ltres,qtres){
+		var btracedpaths = [];
+		for(var k in internodepaths){
+			if(!internodepaths.hasOwnProperty(k)){ continue; }
+			btracedpaths.push( _this.tracepath(internodepaths[k],ltres,qtres) );
+		}
+		return btracedpaths;
+	},
+	
+	// 5. Batch tracing layers
+	this.batchtracelayers = function(binternodes, ltres, qtres){
+		var btbis = [];
+		for(var k in binternodes){
+			if(!binternodes.hasOwnProperty(k)){ continue; }
+			btbis[k] = _this.batchtracepaths(binternodes[k], ltres, qtres);
+		}
+		return btbis;
+	},
+	
+	////////////////////////////////////////////////////////////
+	//
+	//  SVG Drawing functions
+	//
+	////////////////////////////////////////////////////////////
+	
+	// Rounding to given decimals https://stackoverflow.com/questions/11832914/round-to-at-most-2-decimal-places-in-javascript
+	this.roundtodec = function(val,places){ return +val.toFixed(places); },
+	
+	// Getting SVG path element string from a traced path
+	this.svgpathstring = function( tracedata, lnum, pathnum, options ){
+		
+		var layer = tracedata.layers[lnum], smp = layer[pathnum], str='', pcnt;
+		
+		// Line filter
+		if(options.linefilter && (smp.segments.length < 3)){ return str; }
+		
+		// Starting path element, desc contains layer and path number
+		str = '<path '+
+			( options.desc ? ('desc="l '+lnum+' p '+pathnum+'" ') : '' ) +
+			_this.tosvgcolorstr(tracedata.palette[lnum], options) +
+			'd="';
+		
+		// Creating non-hole path string
+		if( options.roundcoords === -1 ){
+			str += 'M '+ smp.segments[0].x1 * options.scale +' '+ smp.segments[0].y1 * options.scale +' ';
+			for(pcnt=0; pcnt<smp.segments.length; pcnt++){
+				str += smp.segments[pcnt].type +' '+ smp.segments[pcnt].x2 * options.scale +' '+ smp.segments[pcnt].y2 * options.scale +' ';
+				if(smp.segments[pcnt].hasOwnProperty('x3')){
+					str += smp.segments[pcnt].x3 * options.scale +' '+ smp.segments[pcnt].y3 * options.scale +' ';
+				}
+			}
+			str += 'Z ';
+		}else{
+			str += 'M '+ _this.roundtodec( smp.segments[0].x1 * options.scale, options.roundcoords ) +' '+ _this.roundtodec( smp.segments[0].y1 * options.scale, options.roundcoords ) +' ';
+			for(pcnt=0; pcnt<smp.segments.length; pcnt++){
+				str += smp.segments[pcnt].type +' '+ _this.roundtodec( smp.segments[pcnt].x2 * options.scale, options.roundcoords ) +' '+ _this.roundtodec( smp.segments[pcnt].y2 * options.scale, options.roundcoords ) +' ';
+				if(smp.segments[pcnt].hasOwnProperty('x3')){
+					str += _this.roundtodec( smp.segments[pcnt].x3 * options.scale, options.roundcoords ) +' '+ _this.roundtodec( smp.segments[pcnt].y3 * options.scale, options.roundcoords ) +' ';
+				}
+			}
+			str += 'Z ';
+		}// End of creating non-hole path string
+		
+		// Hole children
+		for( var hcnt=0; hcnt < smp.holechildren.length; hcnt++){
+			var hsmp = layer[ smp.holechildren[hcnt] ];
+			// Creating hole path string
+			if( options.roundcoords === -1 ){
+				
+				if(hsmp.segments[ hsmp.segments.length-1 ].hasOwnProperty('x3')){
+					str += 'M '+ hsmp.segments[ hsmp.segments.length-1 ].x3 * options.scale +' '+ hsmp.segments[ hsmp.segments.length-1 ].y3 * options.scale +' ';
+				}else{
+					str += 'M '+ hsmp.segments[ hsmp.segments.length-1 ].x2 * options.scale +' '+ hsmp.segments[ hsmp.segments.length-1 ].y2 * options.scale +' ';
+				}
+				
+				for(pcnt = hsmp.segments.length-1; pcnt >= 0; pcnt--){
+					str += hsmp.segments[pcnt].type +' ';
+					if(hsmp.segments[pcnt].hasOwnProperty('x3')){
+						str += hsmp.segments[pcnt].x2 * options.scale +' '+ hsmp.segments[pcnt].y2 * options.scale +' ';
+					}
+					
+					str += hsmp.segments[pcnt].x1 * options.scale +' '+ hsmp.segments[pcnt].y1 * options.scale +' ';
+				}
+				
+			}else{
+				
+				if(hsmp.segments[ hsmp.segments.length-1 ].hasOwnProperty('x3')){
+					str += 'M '+ _this.roundtodec( hsmp.segments[ hsmp.segments.length-1 ].x3 * options.scale ) +' '+ _this.roundtodec( hsmp.segments[ hsmp.segments.length-1 ].y3 * options.scale ) +' ';
+				}else{
+					str += 'M '+ _this.roundtodec( hsmp.segments[ hsmp.segments.length-1 ].x2 * options.scale ) +' '+ _this.roundtodec( hsmp.segments[ hsmp.segments.length-1 ].y2 * options.scale ) +' ';
+				}
+				
+				for(pcnt = hsmp.segments.length-1; pcnt >= 0; pcnt--){
+					str += hsmp.segments[pcnt].type +' ';
+					if(hsmp.segments[pcnt].hasOwnProperty('x3')){
+						str += _this.roundtodec( hsmp.segments[pcnt].x2 * options.scale ) +' '+ _this.roundtodec( hsmp.segments[pcnt].y2 * options.scale ) +' ';
+					}
+					str += _this.roundtodec( hsmp.segments[pcnt].x1 * options.scale ) +' '+ _this.roundtodec( hsmp.segments[pcnt].y1 * options.scale ) +' ';
+				}
+				
+				
+			}// End of creating hole path string
+			
+			str += 'Z '; // Close path
+			
+		}// End of holepath check
+		
+		// Closing path element
+		str += '" />';
+		
+		// Rendering control points
+		if(options.lcpr || options.qcpr){
+			for(pcnt=0; pcnt<smp.segments.length; pcnt++){
+				if( smp.segments[pcnt].hasOwnProperty('x3') && options.qcpr ){
+					str += '<circle cx="'+ smp.segments[pcnt].x2 * options.scale +'" cy="'+ smp.segments[pcnt].y2 * options.scale +'" r="'+ options.qcpr +'" fill="cyan" stroke-width="'+ options.qcpr * 0.2 +'" stroke="black" />';
+					str += '<circle cx="'+ smp.segments[pcnt].x3 * options.scale +'" cy="'+ smp.segments[pcnt].y3 * options.scale +'" r="'+ options.qcpr +'" fill="white" stroke-width="'+ options.qcpr * 0.2 +'" stroke="black" />';
+					str += '<line x1="'+ smp.segments[pcnt].x1 * options.scale +'" y1="'+ smp.segments[pcnt].y1 * options.scale +'" x2="'+ smp.segments[pcnt].x2 * options.scale +'" y2="'+ smp.segments[pcnt].y2 * options.scale +'" stroke-width="'+ options.qcpr * 0.2 +'" stroke="cyan" />';
+					str += '<line x1="'+ smp.segments[pcnt].x2 * options.scale +'" y1="'+ smp.segments[pcnt].y2 * options.scale +'" x2="'+ smp.segments[pcnt].x3 * options.scale +'" y2="'+ smp.segments[pcnt].y3 * options.scale +'" stroke-width="'+ options.qcpr * 0.2 +'" stroke="cyan" />';
+				}
+				if( (!smp.segments[pcnt].hasOwnProperty('x3')) && options.lcpr){
+					str += '<circle cx="'+ smp.segments[pcnt].x2 * options.scale +'" cy="'+ smp.segments[pcnt].y2 * options.scale +'" r="'+ options.lcpr +'" fill="white" stroke-width="'+ options.lcpr * 0.2 +'" stroke="black" />';
+				}
+			}
+			
+			// Hole children control points
+			for( var hcnt=0; hcnt < smp.holechildren.length; hcnt++){
+				var hsmp = layer[ smp.holechildren[hcnt] ];
+				for(pcnt=0; pcnt<hsmp.segments.length; pcnt++){
+					if( hsmp.segments[pcnt].hasOwnProperty('x3') && options.qcpr ){
+						str += '<circle cx="'+ hsmp.segments[pcnt].x2 * options.scale +'" cy="'+ hsmp.segments[pcnt].y2 * options.scale +'" r="'+ options.qcpr +'" fill="cyan" stroke-width="'+ options.qcpr * 0.2 +'" stroke="black" />';
+						str += '<circle cx="'+ hsmp.segments[pcnt].x3 * options.scale +'" cy="'+ hsmp.segments[pcnt].y3 * options.scale +'" r="'+ options.qcpr +'" fill="white" stroke-width="'+ options.qcpr * 0.2 +'" stroke="black" />';
+						str += '<line x1="'+ hsmp.segments[pcnt].x1 * options.scale +'" y1="'+ hsmp.segments[pcnt].y1 * options.scale +'" x2="'+ hsmp.segments[pcnt].x2 * options.scale +'" y2="'+ hsmp.segments[pcnt].y2 * options.scale +'" stroke-width="'+ options.qcpr * 0.2 +'" stroke="cyan" />';
+						str += '<line x1="'+ hsmp.segments[pcnt].x2 * options.scale +'" y1="'+ hsmp.segments[pcnt].y2 * options.scale +'" x2="'+ hsmp.segments[pcnt].x3 * options.scale +'" y2="'+ hsmp.segments[pcnt].y3 * options.scale +'" stroke-width="'+ options.qcpr * 0.2 +'" stroke="cyan" />';
+					}
+					if( (!hsmp.segments[pcnt].hasOwnProperty('x3')) && options.lcpr){
+						str += '<circle cx="'+ hsmp.segments[pcnt].x2 * options.scale +'" cy="'+ hsmp.segments[pcnt].y2 * options.scale +'" r="'+ options.lcpr +'" fill="white" stroke-width="'+ options.lcpr * 0.2 +'" stroke="black" />';
+					}
+				}
+			}
+		}// End of Rendering control points
+			
+		return str;
+		
+	},// End of svgpathstring()
+	
+	// Converting tracedata to an SVG string
+	this.getsvgstring = function( tracedata, options ){
+		
+		options = _this.checkoptions(options);
+		
+		var w = tracedata.width * options.scale, h = tracedata.height * options.scale;
+		
+		// SVG start
+		var svgstr = '<svg ' + (options.viewbox ? ('viewBox="0 0 '+w+' '+h+'" ') : ('width="'+w+'" height="'+h+'" ')) +
+			'version="1.1" xmlns="http://www.w3.org/2000/svg" desc="Created with imagetracer.js version '+_this.versionnumber+'" >';
+
+		// Drawing: Layers and Paths loops
+		for(var lcnt=0; lcnt < tracedata.layers.length; lcnt++){
+			for(var pcnt=0; pcnt < tracedata.layers[lcnt].length; pcnt++){
+				
+				// Adding SVG <path> string
+				if( !tracedata.layers[lcnt][pcnt].isholepath ){
+					svgstr += _this.svgpathstring( tracedata, lcnt, pcnt, options );
+				}
+					
+			}// End of paths loop
+		}// End of layers loop
+		
+		// SVG End
+		svgstr+='</svg>';
+		
+		return svgstr;
+		
+	},// End of getsvgstring()
+	
+	// Comparator for numeric Array.sort
+	this.compareNumbers = function(a,b){ return a - b; },
+	
+	// Convert color object to rgba string
+	this.torgbastr = function(c){ return 'rgba('+c.r+','+c.g+','+c.b+','+c.a+')'; },
+	
+	// Convert color object to SVG color string
+	this.tosvgcolorstr = function(c, options){
+		return 'fill="rgb('+c.r+','+c.g+','+c.b+')" stroke="rgb('+c.r+','+c.g+','+c.b+')" stroke-width="'+options.strokewidth+'" opacity="'+c.a/255.0+'" ';
+	},
+	
+	// Helper function: Appending an <svg> element to a container from an svgstring
+	this.appendSVGString = function(svgstr,parentid){
+		var div;
+		if(parentid){
+			div = document.getElementById(parentid);
+			if(!div){
+				div = document.createElement('div');
+				div.id = parentid;
+				document.body.appendChild(div);
+			}
+		}else{
+			div = document.createElement('div');
+			document.body.appendChild(div);
+		}
+		div.innerHTML += svgstr;
+	},
+	
+	////////////////////////////////////////////////////////////
+	//
+	//  Canvas functions
+	//
+	////////////////////////////////////////////////////////////
+	
+	// Gaussian kernels for blur
+	this.gks = [ [0.27901,0.44198,0.27901], [0.135336,0.228569,0.272192,0.228569,0.135336], [0.086776,0.136394,0.178908,0.195843,0.178908,0.136394,0.086776],
+	             [0.063327,0.093095,0.122589,0.144599,0.152781,0.144599,0.122589,0.093095,0.063327], [0.049692,0.069304,0.089767,0.107988,0.120651,0.125194,0.120651,0.107988,0.089767,0.069304,0.049692] ],
+	
+	// Selective Gaussian blur for preprocessing
+	this.blur = function(imgd,radius,delta){
+		var i,j,k,d,idx,racc,gacc,bacc,aacc,wacc;
+		
+		// new ImageData
+		var imgd2 = { width:imgd.width, height:imgd.height, data:[] };
+		
+		// radius and delta limits, this kernel
+		radius = Math.floor(radius); if(radius<1){ return imgd; } if(radius>5){ radius = 5; } delta = Math.abs( delta ); if(delta>1024){ delta = 1024; }
+		var thisgk = _this.gks[radius-1];
+		
+		// loop through all pixels, horizontal blur
+		for( j=0; j < imgd.height; j++ ){
+			for( i=0; i < imgd.width; i++ ){
+
+				racc = 0; gacc = 0; bacc = 0; aacc = 0; wacc = 0;
+				// gauss kernel loop
+				for( k = -radius; k < radius+1; k++){
+					// add weighted color values
+					if( (i+k > 0) && (i+k < imgd.width) ){
+						idx = (j*imgd.width+i+k)*4;
+						racc += imgd.data[idx  ] * thisgk[k+radius];
+						gacc += imgd.data[idx+1] * thisgk[k+radius];
+						bacc += imgd.data[idx+2] * thisgk[k+radius];
+						aacc += imgd.data[idx+3] * thisgk[k+radius];
+						wacc += thisgk[k+radius];
+					}
+				}
+				// The new pixel
+				idx = (j*imgd.width+i)*4;
+				imgd2.data[idx  ] = Math.floor(racc / wacc);
+				imgd2.data[idx+1] = Math.floor(gacc / wacc);
+				imgd2.data[idx+2] = Math.floor(bacc / wacc);
+				imgd2.data[idx+3] = Math.floor(aacc / wacc);
+				
+			}// End of width loop
+		}// End of horizontal blur
+		
+		// copying the half blurred imgd2
+		var himgd = new Uint8ClampedArray(imgd2.data);
+		
+		// loop through all pixels, vertical blur
+		for( j=0; j < imgd.height; j++ ){
+			for( i=0; i < imgd.width; i++ ){
+
+				racc = 0; gacc = 0; bacc = 0; aacc = 0; wacc = 0;
+				// gauss kernel loop
+				for( k = -radius; k < radius+1; k++){
+					// add weighted color values
+					if( (j+k > 0) && (j+k < imgd.height) ){
+						idx = ((j+k)*imgd.width+i)*4;
+						racc += himgd[idx  ] * thisgk[k+radius];
+						gacc += himgd[idx+1] * thisgk[k+radius];
+						bacc += himgd[idx+2] * thisgk[k+radius];
+						aacc += himgd[idx+3] * thisgk[k+radius];
+						wacc += thisgk[k+radius];
+					}
+				}
+				// The new pixel
+				idx = (j*imgd.width+i)*4;
+				imgd2.data[idx  ] = Math.floor(racc / wacc);
+				imgd2.data[idx+1] = Math.floor(gacc / wacc);
+				imgd2.data[idx+2] = Math.floor(bacc / wacc);
+				imgd2.data[idx+3] = Math.floor(aacc / wacc);
+				
+			}// End of width loop
+		}// End of vertical blur
+		
+		// Selective blur: loop through all pixels
+		for( j=0; j < imgd.height; j++ ){
+			for( i=0; i < imgd.width; i++ ){
+				
+				idx = (j*imgd.width+i)*4;
+				// d is the difference between the blurred and the original pixel
+				d = Math.abs(imgd2.data[idx  ] - imgd.data[idx  ]) + Math.abs(imgd2.data[idx+1] - imgd.data[idx+1]) +
+					Math.abs(imgd2.data[idx+2] - imgd.data[idx+2]) + Math.abs(imgd2.data[idx+3] - imgd.data[idx+3]);
+				// selective blur: if d>delta, put the original pixel back
+				if(d>delta){
+					imgd2.data[idx  ] = imgd.data[idx  ];
+					imgd2.data[idx+1] = imgd.data[idx+1];
+					imgd2.data[idx+2] = imgd.data[idx+2];
+					imgd2.data[idx+3] = imgd.data[idx+3];
+				}
+			}
+		}// End of Selective blur
+		
+		return imgd2;
+		
+	},// End of blur()
+	
+	// Helper function: loading an image from a URL, then executing callback with canvas as argument
+	this.loadImage = function(url,callback,options){
+		var img = new Image();
+		if(options && options.corsenabled){ img.crossOrigin = 'Anonymous'; }
+		img.onload = function(){
+			var canvas = document.createElement('canvas');
+			canvas.width = img.width;
+			canvas.height = img.height;
+			var context = canvas.getContext('2d');
+			context.drawImage(img,0,0);
+			callback(canvas);
+		};
+		img.src = url;
+	},
+	
+	// Helper function: getting ImageData from a canvas
+	this.getImgdata = function(canvas){
+		var context = canvas.getContext('2d');
+		return context.getImageData(0,0,canvas.width,canvas.height);
+	},
+	
+	// Special palette to use with drawlayers()
+	this.specpalette = [
+		{r:0,g:0,b:0,a:255}, {r:128,g:128,b:128,a:255}, {r:0,g:0,b:128,a:255}, {r:64,g:64,b:128,a:255},
+		{r:192,g:192,b:192,a:255}, {r:255,g:255,b:255,a:255}, {r:128,g:128,b:192,a:255}, {r:0,g:0,b:192,a:255},
+		{r:128,g:0,b:0,a:255}, {r:128,g:64,b:64,a:255}, {r:128,g:0,b:128,a:255}, {r:168,g:168,b:168,a:255},
+		{r:192,g:128,b:128,a:255}, {r:192,g:0,b:0,a:255}, {r:255,g:255,b:255,a:255}, {r:0,g:128,b:0,a:255}
+	],
+	
+	// Helper function: Drawing all edge node layers into a container
+	this.drawLayers = function(layers,palette,scale,parentid){
+		scale = scale||1;
+		var w,h,i,j,k;
+		
+		// Preparing container
+		var div;
+		if(parentid){
+			div = document.getElementById(parentid);
+			if(!div){
+				div = document.createElement('div');
+				div.id = parentid;
+				document.body.appendChild(div);
+			}
+		}else{
+			div = document.createElement('div');
+			document.body.appendChild(div);
+		}
+		
+		// Layers loop
+		for (k in layers) {
+			if(!layers.hasOwnProperty(k)){ continue; }
+			
+			// width, height
+			w=layers[k][0].length; h=layers[k].length;
+			
+			// Creating new canvas for every layer
+			var canvas = document.createElement('canvas'); canvas.width=w*scale; canvas.height=h*scale;
+			var context = canvas.getContext('2d');
+			
+			// Drawing
+			for(j=0; j<h; j++){
+				for(i=0; i<w; i++){
+					context.fillStyle = _this.torgbastr(palette[ layers[k][j][i]%palette.length ]);
+					context.fillRect(i*scale,j*scale,scale,scale);
+				}
+			}
+			
+			// Appending canvas to container
+			div.appendChild(canvas);
+		}// End of Layers loop
+	}// End of drawlayers
+	
+	;// End of function list
+	
+}// End of ImageTracer object
+
+// export as AMD module / Node module / browser or worker variable
+if(typeof define === 'function' && define.amd){
+	define(function() { return new ImageTracer(); });
+}else if(typeof module !== 'undefined'){
+	module.exports = new ImageTracer();
+}else if(typeof self !== 'undefined'){
+	self.ImageTracer = new ImageTracer();
+}else window.ImageTracer = new ImageTracer();
+
+})();
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),diClaude=!!window.claude?.use||self!==top;
+const RATIOS=['16:9','9:16','1:1','4:5','4:3','3:4','3:2','2:3','21:9','2:1','1:2','Bebas'],RES={HD:720,'Full HD':1080,'2K':1440,'4K':2160};
+const FIT={adaptif:['Adaptif','Kode menggambar ulang sesuai rasio baru.'],potong:['Potong','Animasi digambar 16:9 lalu dipotong agar memenuhi rasio.'],muat:['Muat','Animasi 16:9 tampil utuh. Sisa ruang transparan di PNG dan MOV, berwarna latar di JPG dan MP4.']};
+const KIND={mp4:'Video MP4',mov:'MOV transparan',satu:'Gambar ini',semua:'Semua rasio',urut:'Urutan frame',file:'Semua file'};
+const S={ratio:'16:9',cw:2,ch:1,res:'Full HD',fit:'adaptif',pan:.5,zoom:'1',dur:10,fps:30,kind:'mp4',fmt:'jpg',q:.95,n:10,nc:16,bg:'#ffffff',lepas:'kode',grain:0,tab:'rasio',ide:'',code:CONTOH.js},KEY='maisha-studio-2';
+try{const o=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in S)if(typeof o[k]===typeof S[k])S[k]=o[k]}catch(e){}
+let t=0,playing=!matchMedia('(prefers-reduced-motion:reduce)').matches,busy=false,cancel=false,hist=[],files=[],curF=null,result=null,host=null,calon=null,seri=0,runErr='';
+const num=(n,d=1)=>n.toLocaleString('id-ID',{maximumFractionDigits:d});
+const showErr=m=>{runErr=m;$('err').textContent=m;$('err').hidden=!m};
+let sT;const persist=()=>{clearTimeout(sT);sT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},300)};
+const jenis=c=>/^\s*(<\?xml[\s\S]*?\?>\s*)?(<!--[\s\S]*?-->\s*)?(<!doctype svg[^>]*>\s*)?<svg/i.test(c)?'svg':/^\s*(<!--[\s\S]*?-->\s*)?<(!doctype|html|head|body|div|style|script|canvas|section|main|meta)/i.test(c)?'html':'js';
+
+/* ---------- ukuran ---------- */
+const bagi=r=>r==='Bebas'?[+S.cw||1,+S.ch||1]:r.split(':').map(Number);
+function size(r=S.ratio,res=RES[S.res]){const [a,b]=bagi(r),k=Math.max(1/8,Math.min(8,a/b)),e=n=>Math.max(2,Math.round(n/2)*2);let w=k>=1?res*k:res,h=k>=1?res:res/k;const m=Math.min(1,8192/Math.max(w,h));return[e(w*m),e(h*m)]}
+function isi(w,h){if(S.fit==='adaptif')return{x:0,y:0,w,h};const lebar=w/h>16/9,cover=S.fit==='potong',byW=cover===lebar,sw=Math.round(byW?w:h*16/9),sh=Math.round(byW?w*9/16:h),p=cover?S.pan:.5;return{x:(w-sw)*p,y:(h-sh)*p,w:sw,h:sh}}
+function layout(){
+  const b=$('box'),[w,h]=size(),k=Math.max(.01,Math.min((b.clientWidth-8)/w,(b.clientHeight-8)/h)),v=$('view');
+  v.style.width=w*k+'px';v.style.height=h*k+'px';v.style.left=(b.clientWidth-w*k)/2+'px';v.style.top=(b.clientHeight-h*k)/2+'px';
+  const r=isi(w,h);for(const f of v.querySelectorAll('iframe'))if(!f.host.tetap){f.style.left=r.x*k+'px';f.style.top=r.y*k+'px';f.style.transform=`scale(${r.w*k/f.width},${r.h*k/f.height})`}
+  $('info').textContent=(S.ratio==='Bebas'?bagi('Bebas').join(':'):S.ratio)+' '+w+' × '+h}
+
+/* ---------- memuat kode ke iframe ---------- */
+const RTS=String(RUNTIME);
+function halaman(src,cfg){
+  const m=cfg.mode,baris=s=>s.split('\n').length-1,off=m==='js'?0:baris(RTS);
+  const rt=`<script>(${RTS})(${JSON.stringify({...cfg,off}).replace(/"off":0/,'"off":__OFF__')})<\/script>`;
+  const lepas=S.lepas==='tembus'?'<style>html,body{background:transparent!important}</style>':'',cari='<script>window.__cari=()=>typeof draw!=="undefined"?draw:null<\/script>';
+  if(m==='js'){
+    src=src.replace(/^\s*export\s+default\s+(?=function\s*\()/m,'window.draw=').replace(/^(\s*)export\s+(default\s+)?(?=(async\s+)?(function|const|let|var|class)\b)/gm,'$1').replace(/^\s*export\s+(default\s+\w+|\{[^}]*\})\s*;?/gm,'').replace(/^\s*module\.exports\s*=.*$/gm,'').replace(/<\/script/gi,'<\\/script');
+    const a=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}canvas{display:block;width:100%;height:100%}</style>${rt}</head><body><canvas id="canvas" width="${cfg.cw}" height="${cfg.ch}"></canvas><script>\n`;
+    return a.replace('__OFF__',baris(a))+src+`\n<\/script>${cari}</body></html>`}
+  if(m==='svg')return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden}body>svg{display:block;width:100%;height:100%}</style>${rt}${lepas}</head><body>${src.replace(/^[\s\S]*?(?=<svg)/i,'')}</body></html>`;
+  let o=/<head[^>]*>/i.test(src)?src.replace(/<head[^>]*>/i,x=>x+rt):/<html[^>]*>/i.test(src)?src.replace(/<html[^>]*>/i,x=>x+'<head>'+rt+'</head>'):'<!DOCTYPE html><html><head>'+rt+'</head><body>'+src+'</body></html>';
+  const j=o.toLowerCase().lastIndexOf('</body>');return j>=0?o.slice(0,j)+lepas+cari+o.slice(j):o+lepas+cari}
+function muat({code=S.code,w,h,render}){
+  const mode=jenis(code),s=Math.min(w,h),z=mode==='html'?+S.zoom:1,r=s/(1080/z),LW=Math.max(1,Math.round(w/r)),LH=Math.max(1,Math.round(h/r)),kc=render?1:Math.min(1,900/s),id='m'+(++seri);
+  const cfg={id,mode,render:!!render,W:w,H:h,cw:Math.round(w*kc),ch:Math.round(h*kc),dur:S.dur,fps:+S.fps,dpr:render?w/LW:1};
+  const f=document.createElement('iframe');f.setAttribute('sandbox','allow-scripts');f.title='Animasi';f.width=LW;f.height=LH;
+  const o={id,f,mode,err:'',send:(cmd,x)=>f.contentWindow&&f.contentWindow.postMessage({to:id,cmd,...x},'*'),tetap:!!render};
+  o.siap=new Promise((ok,no)=>{o.ok=ok;setTimeout(()=>no(Error('Kode terlalu lama dimuat.')),25000)});o.siap.catch(()=>{});
+  o.grab=(tt,n)=>new Promise((ok,no)=>{const to=setTimeout(()=>no(Error('Satu frame butuh lebih dari 90 detik. Kode ini terlalu berat.')),90000);o.wait={n,ok:b=>{clearTimeout(to);ok(b)},no:e=>{clearTimeout(to);no(e)}};o.send('grab',{t:tt*1000,n})});
+  o.tutup=()=>f.remove();
+  f.srcdoc=halaman(code,cfg);f.host=o;
+  if(render){const b=$('view');f.style.cssText=`left:0;top:0;transform:scale(${b.clientWidth/LW})`}
+  $('view').prepend(f);return o}
+addEventListener('message',e=>{const m=e.data;if(!m||!m.maisha)return;const f=[...$('view').querySelectorAll('iframe')].find(f=>f.host.id===m.maisha&&f.contentWindow===e.source);if(!f)return;const o=f.host;
+  if(m.ev==='ready'){o.draw=m.draw;o.ok(o)}
+  else if(m.ev==='frame'){const w=o.wait;if(w&&w.n===m.n){o.wait=null;w.ok(m.b)}else m.b.close()}
+  else if(m.ev==='fatal'){const w=o.wait;o.wait=null;w&&w.no(Error(m.msg))}
+  else if(m.ev==='error'){o.err=m.msg.replace(/^Uncaught /,'');if(o===host||o===calon)showErr('Kode berhenti: '+o.err)}
+  else if(o!==host)return;
+  else if(m.ev==='time'){if(playing&&!geser){t=m.t;jam()}}
+  else if(m.ev==='habis')buka(0);
+  else if(m.ev==='mundur')buka(m.t/1000)});
+const jam=()=>{$('seek').value=t/S.dur;$('clock').textContent=t.toFixed(1)+' dtk'};
+async function buka(mulai=t,bersih){ // iframe baru disiapkan dulu, baru menggantikan yang lama
+  if(busy)return;calon?.tutup();calon=null;if(bersih)showErr('');
+  if(!S.code.trim()){host?.tutup();host=null;showErr('Kode masih kosong. Tempel kode atau pilih contoh di tab Kode.');return}
+  const [w,h]=size(),r=isi(w,h),o=calon=muat({w:r.w,h:r.h});o.f.style.visibility='hidden';layout();
+  try{await o.siap}catch(e){if(o===calon){calon=null;o.tutup();showErr(e.message)}return}
+  if(o!==calon)return;calon=null;t=Math.min(mulai,S.dur-.01);if(t>0||!playing)o.send('atur',{t:t*1000,hi:!playing});
+  host?.tutup();host=o;o.f.style.visibility='';jam();if(playing)o.send('play');
+  if(!o.err&&runErr)showErr('')}
+let bT;const segar=(b)=>{clearTimeout(bT);bT=setTimeout(()=>buka(t,b),60)};
+let geser=false,gT;
+function setPlay(p){playing=p;$('play').innerHTML=p?'<svg viewBox="0 0 20 20"><path d="M4 2h4v16H4zM12 2h4v16h-4z"/></svg>':'<svg viewBox="0 0 20 20"><path d="M4 2l14 8-14 8z"/></svg>';if(host&&!busy)host.send(p?'play':'atur',{t:t*1000,hi:true})}
+
+/* ---------- grain ---------- */
+let derau,bi;const acak=n=>{let x=n*9301+49297;return()=>(x=(x*1103515245+12345)&0x7fffffff)/0x7fffffff};
+function ubin(){if(derau)return derau;const c=derau=Object.assign(document.createElement('canvas'),{width:256,height:256}),x=c.getContext('2d'),d=x.createImageData(256,256),r=acak(7);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=r()*255;d.data[i+3]=255}x.putImageData(d,0,0);return c}
+function grain(c,W,H,n,z){const r=acak(n+1);r();const k=Math.max(1,z);c.save();c.globalCompositeOperation='overlay';c.globalAlpha=S.grain/100;c.translate(-Math.floor(r()*256)*k,-Math.floor(r()*256)*k);c.scale(k,k);c.fillStyle=c.createPattern(ubin(),'repeat');c.fillRect(0,0,W/k+256,H/k+256);c.restore()}
+function butir(){clearInterval(bi);$('butir')?.remove();if(!S.grain||busy)return;const v=$('view'),c=Object.assign(document.createElement('canvas'),{id:'butir',width:v.clientWidth,height:v.clientHeight}),g=c.getContext('2d');c.style.opacity=S.grain/100;v.append(c);let n=0;const f=()=>{const r=acak(++n);r();g.save();g.translate(-r()*256,-r()*256);g.fillStyle=g.createPattern(ubin(),'repeat');g.fillRect(0,0,c.width+256,c.height+256);g.restore()};f();bi=setInterval(()=>playing&&f(),80)}
+
+/* ---------- antarmuka ---------- */
+function seg(id,items,key,after){$(id).innerHTML=items.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('button');if(!b||busy)return;S[key]=b.dataset.k;sync();after&&after()}}
+$('ratios').innerHTML=RATIOS.map(r=>{const[a,b]=r==='Bebas'?[1.2,1]:r.split(':').map(Number),k=30/Math.max(a,b);return`<button data-k="${r}"><i style="width:${Math.max(10,a*k)}px;height:${Math.max(10,b*k)}px${r==='Bebas'?';border-style:dashed':''}"></i>${r}</button>`}).join('');
+$('ratios').onclick=e=>{const b=e.target.closest('button');if(b&&!busy){S.ratio=b.dataset.k;sync();segar()}};
+seg('res',Object.keys(RES).map(k=>[k,k]),'res',segar);seg('fit',Object.entries(FIT).map(([k,v])=>[k,v[0]]),'fit',segar);seg('zoom',[['1','1x'],['1.5','1,5x'],['2','2x'],['3','3x']],'zoom',segar);
+seg('kind',Object.entries(KIND),'kind');seg('fmt',[['jpg','JPG'],['png','PNG'],['svg','SVG']],'fmt');seg('lepas',[['kode','Ikut kode'],['tembus','Transparan']],'lepas',segar);
+$('tpl').innerHTML=TPL.map((x,i)=>`<button data-i="${i}">${x[0]}</button>`).join('');
+$('tpl').onclick=e=>{const b=e.target.closest('button');if(b&&!busy){curF=null;t=0;setCode(CONTOH[TPL[b.dataset.i][1]])}};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){S.tab=b.dataset.t;$('panel').scrollTop=0;sync()}};
+const press=(id,v)=>{for(const b of $(id).children)b.setAttribute('aria-pressed',b.dataset.k===v)};
+const mbps=(w,h)=>Math.min(80e6,Math.max(6e6,Math.round(w*h*S.fps*.22)));
+function sync(){
+  if(S.kind==='file'&&files.length<2)S.kind='satu';
+  for(const [i,k] of [['ratios','ratio'],['res','res'],['fit','fit'],['zoom','zoom'],['kind','kind'],['fmt','fmt'],['lepas','lepas']])press(i,S[k]);
+  for(const b of $('tabs').children)b.setAttribute('aria-selected',b.dataset.t===S.tab);
+  for(const p of document.querySelectorAll('[data-p]'))p.hidden=p.dataset.p!==S.tab;
+  const m=jenis(S.code),vid=S.kind==='mp4'||S.kind==='mov',[w,h]=size(),F=S.fmt.toUpperCase(),buta=S.kind==='mov'||!vid&&S.fmt!=='jpg';
+  $('customRow').hidden=S.ratio!=='Bebas';$('panRow').hidden=S.fit!=='potong';$('fitNote').textContent=FIT[S.fit][1];$('zoomRow').hidden=m!=='html';
+  $('jenis').textContent=(S.code.trim()?S.code.split('\n').length+' baris, terbaca sebagai '+{js:'JavaScript Canvas',html:'HTML',svg:'SVG'}[m]+'.':'Belum ada kode.');
+  $('fmtRow').hidden=vid;$('qRow').hidden=vid||S.fmt!=='jpg';$('nRow').hidden=S.kind!=='urut';$('cRow').hidden=vid||S.fmt!=='svg';$('bgRow').hidden=buta;$('lepasRow').hidden=m!=='html';
+  $('kind').querySelector('[data-k=file]').hidden=files.length<2;$('files').hidden=!files.length;
+  $('files').replaceChildren(...files.map(f=>{const b=document.createElement('button');b.textContent=f.name;b.setAttribute('aria-pressed',f===curF);b.onclick=()=>{if(!busy)pilih(f)};return b}));
+  $('qv').textContent=Math.round(S.q*100)+'%';$('nv').textContent=S.n;$('ncv').textContent=S.nc;$('gv').textContent=S.grain+'%';
+  const tolak=S.kind==='mov'&&diClaude;
+  $('sum').textContent=({satu:`Frame di detik ${num(t)}, ${w} × ${h}.`+(S.fmt==='png'?' Bagian kosong tetap transparan.':S.fmt==='svg'?' Dijiplak jadi vektor: bagus untuk bentuk datar, kurang halus untuk gradasi.':''),semua:`Frame ini dalam ${RATIOS.length-1} rasio, satu file ZIP.`,urut:`${S.n} gambar ${w} × ${h} berjarak sama sepanjang ${S.dur} detik, satu file ZIP.`,file:`${files.length} file kode, masing-masing satu gambar ${w} × ${h}, dalam satu ZIP.`,mp4:`${S.dur} detik, ${S.fps} fps, ${w} × ${h}, tanpa suara, sampai ${Math.ceil(mbps(w,h)*S.dur/8e6)} MB.`+(S.res==='4K'?' 4K berat untuk HP, jadi biarkan layar menyala.':''),mov:tolak?'MOV tidak bisa disimpan di dalam Claude. Pakai file Maisha Studio yang dibuka di Chrome.':`${S.dur} detik, ${S.fps} fps, ${w} × ${h}, PNG tanpa rugi. File bisa sangat besar.`})[S.kind];
+  $('go').textContent=({mp4:'Buat MP4',mov:'Buat MOV',satu:'Simpan '+F})[S.kind]||'Simpan ZIP '+F;
+  $('go').disabled=busy||tolak||!S.code.trim();$('undo').disabled=$('undo2').disabled=!hist.length;layout();butir();persist()}
+function swatches(){const cs=[...new Set((S.code.match(/#[0-9a-f]{6}\b/gi)||[]).map(c=>c.toLowerCase()))].slice(0,24);
+  $('sw').innerHTML=cs.map((c,i)=>`<label>${c}<input type="color" id="sw${i}" value="${c}" data-c="${c}"></label>`).join('');
+  $('swNote').textContent=cs.length?'Mengganti satu warna mengubah semua bagian kode yang memakainya.':'Tidak ada warna berformat #rrggbb di kode ini.'}
+$('sw').onchange=e=>{const{c}=e.target.dataset;if(c&&!busy)setCode(S.code.replace(new RegExp(c+'\\b','gi'),e.target.value))};
+function setCode(c,keep){if(curF)curF.code=c;if(!keep){hist.push(S.code);if(hist.length>40)hist.shift()}S.code=c;if($('code').value!==c)$('code').value=c;swatches();sync();segar(true)}
+const kupas=x=>{const m=x.match(/```[\w]*[ \t]*\n([\s\S]*?)\n```/);return(m?m[1]:x).trim()};
+let ty;$('code').oninput=()=>{clearTimeout(ty);ty=setTimeout(()=>{const v=$('code').value,k=/```/.test(v)&&jenis(v)==='js'?kupas(v):v;if(S.code!==k)setCode(k)},600)};
+$('paste').onclick=async()=>{try{const x=await navigator.clipboard.readText();if(x.trim()){curF=null;t=0;setCode(kupas(x))}}catch(e){$('code').focus();$('code').select();$('jenis').textContent='Tekan lama di kotak kode, lalu pilih Tempel.'}};
+$('undo').onclick=$('undo2').onclick=()=>{if(hist.length&&!busy)setCode(hist.pop(),true)};$('clear').onclick=()=>setCode('');
+const salin=async(x,el)=>{try{await navigator.clipboard.writeText(x);return true}catch(e){const a=document.createElement('textarea');a.value=x;document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}};
+$('copy').onclick=async()=>{$('jenis').textContent=await salin(S.code)?'Kode disalin.':'Belum bisa menyalin. Pilih teksnya, lalu tekan Salin.'};
+$('ide').oninput=()=>{S.ide=$('ide').value;persist()};
+$('prompt').onclick=async()=>{const [w,h]=size(),p=`Buat animasi motion graphics: ${S.ide.trim()||'[tulis ide di sini]'}.\n\nKeluarkan hanya kode JavaScript berisi function draw(ctx, time, width, height) untuk Canvas 2D. time dalam detik. Semua ukuran relatif terhadap width dan height agar cocok di semua rasio. Jangan pakai requestAnimationFrame, Date.now, performance.now, gambar, atau pustaka dari luar. Tulis warna utama dalam format #rrggbb.\n\nRasio ${S.ratio==='Bebas'?bagi('Bebas').join(':'):S.ratio}, target ${w}x${h}, ${S.fps} fps, durasi ${S.dur} detik. Loop harus mulus: keadaan di detik ${S.dur} sama persis dengan detik 0. Jangan pakai logo, merek, atau karakter berhak cipta. Jawab dengan kode saja, tanpa penjelasan.`;$('pmsg').textContent=await salin(p)?'Prompt disalin. Kirim ke AI, lalu tempel kodenya di atas.':'Belum bisa menyalin di browser ini.'};
+function pilih(f){curF=f;hist=[];t=0;setCode(f.code,true)}
+async function upload(list){const bad=[];let first=null;
+  for(const f of list){const c=await f.text().catch(()=>'\0');if(!c.trim()||c.slice(0,4000).includes('\0')||/^(image\/(?!svg)|video|audio)/.test(f.type)){bad.push(f.name);continue}const x={name:f.name,code:c};files.push(x);first??=x}
+  if(first){S.tab='ekspor';$('panel').scrollTop=0;pilih(first)}
+  if(bad.length)showErr('Bukan file kode: '+bad.join(', ')+'. Unggah file .js, .html, .svg, atau .txt.')}
+$('up').onclick=()=>{if(!busy)$('file').click()};$('file').onchange=async e=>{const l=[...e.target.files];e.target.value='';if(l.length)await upload(l)};
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(!busy&&e.dataTransfer.files.length)upload([...e.dataTransfer.files])});
+for(const k of ['cw','ch','pan','q','n','nc','bg','dur','fps','grain'])$(k).addEventListener(k==='dur'?'change':'input',()=>{let v=$(k).value;if(k!=='bg'){v=+v;if(!(v>0)&&k!=='pan'&&k!=='grain')return}if(k==='dur'){v=Math.max(1,Math.min(60,Math.round(v)));$(k).value=v;t=Math.min(t,v-.01)}S[k]=v;sync();if(/^(cw|ch|dur|fps)$/.test(k))segar()});
+$('hijau').onclick=()=>{S.bg=$('bg').value='#00ff00';sync()};
+$('play').onclick=()=>{if(!busy){setPlay(!playing);sync()}};
+$('seek').oninput=()=>{if(busy)return;t=Math.min(S.dur-1/S.fps,+$('seek').value*S.dur);jam();if(playing){playing=true;setPlay(false)}geser=true;clearTimeout(gT);const go=hi=>host&&host.send('atur',{t:t*1000,hi});if(host&&host.draw)go(false);gT=setTimeout(()=>{geser=false;go(true);if(S.tab==='ekspor')sync()},140)};
+
+/* ---------- ekspor ---------- */
+const stepUI=(v,m)=>{$('prog').value=v;$('ptxt').textContent=m;return new Promise(r=>{const c=new MessageChannel;c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)})};
+const halt=()=>{if(cancel)throw Error('batal')};
+const mk=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+async function panggung(w,h,code){const r=isi(w,h),o=muat({code,w:r.w,h:r.h,render:true});try{await o.siap}catch(e){o.tutup();throw e}
+  let n=0;return{o,tutup:o.tutup,async gambar(x,tt,bg,gr){const b=await o.grab(tt,n++);if(o.err){b.close();throw Error('Kode berhenti: '+o.err)}x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.clearRect(0,0,w,h);if(bg){x.fillStyle=bg;x.fillRect(0,0,w,h)}x.drawImage(b,r.x,r.y,r.w,r.h);b.close();if(gr&&S.grain)grain(x,w,h,n,Math.min(w,h)/1080)}}}
+let wk=null,wid=0;const nanti={};
+function trace(d,o){
+  if(wk===null)try{wk=new Worker(URL.createObjectURL(new Blob([$('tracer').textContent+'\n;onmessage=e=>{try{postMessage({id:e.data.id,svg:self.ImageTracer.imagedataToSVG(e.data.d,e.data.o)})}catch(x){postMessage({id:e.data.id,err:x.message})}}'],{type:'text/javascript'})));
+    wk.onmessage=e=>{const w=nanti[e.data.id];delete nanti[e.data.id];e.data.err?w.no(Error(e.data.err)):w.ok(e.data.svg)};
+    wk.onerror=()=>{wk=false;for(const k in nanti){const w=nanti[k];delete nanti[k];w.ok(ImageTracer.imagedataToSVG(w.d,w.o))}}}catch(e){wk=false}
+  if(!wk)return Promise.resolve().then(()=>ImageTracer.imagedataToSVG(d,o));
+  return new Promise((ok,no)=>{const id=++wid;nanti[id]={ok,no,d,o};wk.postMessage({id,d,o})})}
+async function svgOf(c){const k=Math.min(1,1200/Math.max(c.width,c.height)),w=Math.round(c.width*k),h=Math.round(c.height*k),m=mk(w,h),x=m.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);const d=x.getImageData(0,0,w,h),a=d.data;
+  for(let i=3;i<a.length;i+=4){if(a[i]<128)a[i-3]=a[i-2]=a[i-1]=a[i]=0;else a[i]=255}
+  const s=await trace(d,{numberofcolors:S.nc,colorsampling:2,colorquantcycles:3,ltres:.7,qtres:.7,pathomit:8,strokewidth:1,roundcoords:1,viewbox:true,desc:false});
+  return new Blob([s.replace(/<path[^>]*\sopacity="0(\.\d+)?"[^>]*\/>/g,'').replace(/ opacity="1"/g,'').replace(/<svg[^>]*>/,`<svg xmlns="http://www.w3.org/2000/svg" width="${c.width}" height="${c.height}" viewBox="0 0 ${w} ${h}">`)],{type:'image/svg+xml'})}
+const blobOf=(c,f=S.fmt)=>f==='svg'?svgOf(c):new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Memori HP tidak cukup untuk ukuran ini. Coba resolusi lebih kecil.')),f==='jpg'?'image/jpeg':'image/png',S.q));
+const crcT=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n}),crc=b=>{let c=~0;for(let i=0;i<b.length;i++)c=crcT[(c^b[i])&255]^c>>>8;return~c>>>0};
+async function zip(list){const out=[],cen=[];let off=0;const d=new Date(),dt=d.getHours()<<11|d.getMinutes()<<5|d.getSeconds()>>1,dd=(d.getFullYear()-1980)<<9|(d.getMonth()+1)<<5|d.getDate();
+  for(const[name,blob]of list){const n=new TextEncoder().encode(name),c=crc(new Uint8Array(await blob.arrayBuffer()));
+    const head=(sig,ex)=>{const v=new DataView(new ArrayBuffer(ex?46:30));let p=0;const a=x=>{v.setUint16(p,x,true);p+=2},b=x=>{v.setUint32(p,x,true);p+=4};b(sig);if(ex)a(20);a(20);a(0x800);a(0);a(dt);a(dd);b(c);b(blob.size);b(blob.size);a(n.length);a(0);if(ex){a(0);a(0);a(0);b(0);b(off)}return v.buffer};
+    cen.push(head(0x02014b50,1),n);out.push(head(0x04034b50,0),n,blob);off+=30+n.length+blob.size}
+  const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,list.length,true);e.setUint16(10,list.length,true);e.setUint32(12,cen.reduce((s,x)=>s+x.byteLength,0),true);e.setUint32(16,off,true);return new Blob([...out,...cen,e.buffer],{type:'application/zip'})}
+
+async function pilihEncoder(w,h){if(!('VideoEncoder'in window))return null;
+  const mb=Math.ceil(w/16)*Math.ceil(h/16),lv=mb>36864?['3E']:mb>8704?['33','34']:mb*S.fps>245760?['2A','33']:['28','2A'];
+  for(const br of [1,.6,.35])for(const p of ['6400','4D00','42E0'])for(const l of lv){const c={codec:'avc1.'+p+l,width:w,height:h,bitrate:Math.round(mbps(w,h)*br),framerate:+S.fps,avc:{format:'avc'},latencyMode:'quality'};try{if((await VideoEncoder.isConfigSupported(c)).supported)return c}catch(e){}}
+  return null}
+const sisa=(i,N,t0)=>{const s=(performance.now()-t0)/(i+1)*(N-i-1)/1000;return`Frame ${i+1} dari ${N}`+(i>8?', sisa sekitar '+(s>90?Math.ceil(s/60)+' menit':Math.ceil(s)+' detik'):'')};
+async function video(w,h,mov){
+  const fps=+S.fps,N=Math.round(S.dur*fps),conf=mov?null:await pilihEncoder(w,h);
+  if(!mov&&!conf)return rekam(w,h,fps,N);
+  const c=mk(w,h),x=c.getContext('2d',{alpha:mov}),parts=[],sizes=[],keys=[];let enc,bad,avcC,color;c.className='out';
+  const p=await panggung(w,h);$('view').append(c);
+  try{
+    if(conf){enc=new VideoEncoder({error:e=>bad=e,output:(k,m)=>{const d=m&&m.decoderConfig;if(d&&d.description){const s=d.description;avcC=ArrayBuffer.isView(s)?new Uint8Array(s.buffer.slice(s.byteOffset,s.byteOffset+s.byteLength)):new Uint8Array(s.slice(0));color=d.colorSpace}const b=new Uint8Array(k.byteLength);k.copyTo(b);parts.push(new Blob([b]));sizes.push(b.length);if(k.type==='key')keys.push(sizes.length)}});enc.configure(conf)}
+    const t0=performance.now();
+    for(let i=0;i<N;i++){halt();await p.gambar(x,i/fps,mov?null:S.bg,!mov);
+      if(conf){const v=new VideoFrame(c,{timestamp:Math.round(i*1e6/fps),duration:Math.round(1e6/fps)});enc.encode(v,{keyFrame:i%fps===0});v.close();while(enc.encodeQueueSize>3&&!bad&&!cancel)await new Promise(r=>setTimeout(r,4));if(bad)throw bad}
+      else{const b=await blobOf(c,'png');parts.push(b);sizes.push(b.size)}
+      if(i%3===0||mov)await stepUI((i+1)/N,sisa(i,N,t0))}
+    if(conf){await enc.flush();if(bad)throw bad}
+    return{blob:new Blob([...bungkus({mov,W:w,H:h,fps,sizes,keys:conf?keys:null,avcC,color}),...parts],{type:mov?'video/quicktime':'video/mp4'}),thumb:mov?parts[0]:null}
+  }finally{if(enc&&enc.state!=='closed')enc.close();p.tutup();c.remove()}}
+
+/* Cadangan untuk file yang dibuka langsung dari HP: rekam, lalu susun ulang waktunya per frame */
+function bacaMp4(u){
+  const v=new DataView(u.buffer,u.byteOffset,u.length),S4=i=>String.fromCharCode(u[i],u[i+1],u[i+2],u[i+3]),out={s:[],ts:0,avcC:null};let trex={},tab={},waktu=0;
+  const jalan=(a,z,moof)=>{while(a+8<=z){let n=v.getUint32(a),k=S4(a+4),q=a+8;if(n===1){n=v.getUint32(a+8)*2**32+v.getUint32(a+12);q+=8}if(!n||a+n>z)n=z-a;const e=a+n;
+    if(/^(moov|trak|mdia|minf|stbl|mvex)$/.test(k))jalan(q,e);
+    else if(k==='moof'||k==='traf')jalan(q,e,k==='moof'?a:moof);
+    else if(k==='mdhd')out.ts=v.getUint32(q+(u[q]?20:12));
+    else if(k==='stsd'){let i=q+8+86;const E=q+8+v.getUint32(q+8);while(i+8<=E){const m=v.getUint32(i);if(S4(i+4)==='avcC'){out.avcC=u.slice(i+8,i+m);break}if(m<8)break;i+=m}}
+    else if(k==='trex')trex={d:v.getUint32(q+12),s:v.getUint32(q+16),f:v.getUint32(q+20)};
+    else if(/^(stts|stsz|stsc|stco|co64|stss)$/.test(k))tab[k]=q;
+    else if(k==='tfhd'){const f=v.getUint32(q)&0xffffff;let i=q+8;tab.base=moof;if(f&1){tab.base=v.getUint32(i)*2**32+v.getUint32(i+4);i+=8}if(f&2)i+=4;tab.d=trex.d;tab.s=trex.s;tab.f=trex.f;if(f&8){tab.d=v.getUint32(i);i+=4}if(f&16){tab.s=v.getUint32(i);i+=4}if(f&32)tab.f=v.getUint32(i)}
+    else if(k==='tfdt')waktu=u[q]?v.getUint32(q+4)*2**32+v.getUint32(q+8):v.getUint32(q+4);
+    else if(k==='trun'){const f=v.getUint32(q)&0xffffff,n2=v.getUint32(q+4);let i=q+8,o=tab.base,ff;if(f&1){o+=v.getInt32(i);i+=4}if(f&4){ff=v.getUint32(i);i+=4}
+      for(let j=0;j<n2;j++){let d=tab.d,s=tab.s,g=j===0&&ff!==undefined?ff:tab.f;if(f&256){d=v.getUint32(i);i+=4}if(f&512){s=v.getUint32(i);i+=4}if(f&1024){g=v.getUint32(i);i+=4}if(f&2048)i+=4;out.s.push({o,s,t:waktu,k:!(g&0x10000)});o+=s;waktu+=d}}
+    a=e}};
+  jalan(0,u.length,0);
+  if(!out.s.length&&tab.stsz!==undefined){const g=i=>v.getUint32(i),n=g(tab.stsz+8),un=g(tab.stsz+4),sz=i=>un||g(tab.stsz+12+i*4),ck=tab.co64!==undefined?tab.co64:tab.stco,nc=g(ck+4),off=i=>tab.co64!==undefined?g(ck+8+i*8)*2**32+g(ck+12+i*8):g(ck+8+i*4);
+    const tm=[];let T=0;for(let i=0;i<g(tab.stts+4);i++)for(let j=0;j<g(tab.stts+8+i*8);j++){tm.push(T);T+=g(tab.stts+12+i*8)}
+    const ks=tab.stss!==undefined?new Set(Array.from({length:g(tab.stss+4)},(_,i)=>g(tab.stss+8+i*4)-1)):null,ne=g(tab.stsc+4);let i=0;
+    for(let c=0,e=0;c<nc;c++){while(e+1<ne&&g(tab.stsc+8+(e+1)*12)<=c+1)e++;let o=off(c);for(let j=g(tab.stsc+12+e*12);j>0&&i<n;j--,i++){out.s.push({o,s:sz(i),t:tm[i],k:!ks||ks.has(i)});o+=sz(i)}}}
+  return out}
+async function rekam(w,h,fps,N){
+  const tipe=window.MediaRecorder&&['video/mp4;codecs=avc1.640033','video/mp4;codecs=avc1.42E01F','video/mp4;codecs=avc1','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m));
+  if(!tipe)throw Error('VideoEncoder'in window?`Perangkat ini tidak bisa membuat MP4 ${w} × ${h}. Turunkan resolusi.`:'Browser ini belum bisa membuat MP4. Perbarui Chrome, atau pilih Urutan frame.');
+  const c=mk(w,h),x=c.getContext('2d',{alpha:false}),p=await panggung(w,h);c.className='out';$('view').append(c);
+  let rec,tr;
+  try{
+    await p.gambar(x,0,S.bg,true);
+    const st=c.captureStream(0),bag=[],minta=[];tr=st.getVideoTracks()[0];rec=new MediaRecorder(st,{mimeType:tipe,videoBitsPerSecond:mbps(w,h),videoKeyFrameIntervalDuration:1000});
+    let salah;rec.ondataavailable=e=>e.data.size&&bag.push(e.data);rec.onerror=e=>salah=e.error||Error('Perekam berhenti.');
+    await new Promise((r,no)=>{rec.onstart=r;rec.start();setTimeout(()=>no(Error('Perekam video tidak mau mulai.')),8000)});
+    const jeda=Math.max(34,Math.min(120,w*h/2e6*34)),t0=performance.now();
+    for(let i=0;i<N;i++){halt();if(salah)throw salah;const a=performance.now();if(i)await p.gambar(x,i/fps,S.bg,true);minta.push(performance.now());tr.requestFrame();
+      await new Promise(r=>setTimeout(r,Math.max(4,jeda-(performance.now()-a))));if(i%3===0)await stepUI((i+1)/N,sisa(i,N,t0))}
+    await new Promise(r=>setTimeout(r,250));await new Promise(r=>{rec.onstop=r;rec.stop()});if(salah)throw salah;
+    const u=new Uint8Array(await new Blob(bag).arrayBuffer()),m=bacaMp4(u);if(!m.avcC||!m.s.length)throw Error('Hasil rekaman tidak terbaca. Coba resolusi lebih kecil.');
+    const s0=m.s[0].t,L=m.s.length,idx=[];let j=0;
+    if(L===N)for(let i=0;i<N;i++)idx.push(i);
+    else for(const s of m.s){const T=(s.t-s0)/m.ts*1000+minta[0];while(j+1<N&&Math.abs(minta[j+1]-T)<=Math.abs(minta[j]-T))j++;idx.push(j)}
+    const pos=idx.map((v,i)=>{const a=idx.indexOf(v),b=idx.lastIndexOf(v);return v*1000+Math.round((i-a)*1000/(b-a+1))}),del=[];pos[0]=0;
+    pos.forEach((v,i)=>{const d=(i+1<L?pos[i+1]:N*1000)-v,z=del[del.length-1];z&&z[1]===d?z[0]++:del.push([1,d])});
+    const keys=[];m.s.forEach((s,i)=>s.k&&keys.push(i+1));
+    return{blob:new Blob([...bungkus({W:w,H:h,fps,sizes:m.s.map(s=>s.s),keys,avcC:m.avcC,deltas:del}),...m.s.map(s=>u.subarray(s.o,s.o+s.s))],{type:'video/mp4'}),hilang:N-new Set(idx).size}
+  }finally{if(rec&&rec.state!=='inactive')rec.stop();tr?.stop();p.tutup();c.remove()}}
+
+const kunci=on=>{busy=on;for(const e of document.querySelectorAll('#panel button,#panel input,#panel select,#panel textarea,#up,#play,#seek'))if(e.id!=='stop')e.disabled=on};
+$('stop').onclick=()=>{cancel=true;$('ptxt').textContent='Menghentikan…'};
+$('go').onclick=async()=>{
+  if(busy)return;const tt=t;host?.tutup();calon?.tutup();host=calon=null;clearInterval(bi);$('butir')?.remove();kunci(true);cancel=false;$('out').hidden=true;$('work').hidden=false;showErr('');
+  const [w,h]=size(),nr=r=>(r==='Bebas'?bagi(r).join('x'):r.replace(':','x')).replace(/[^\dx]/g,'_'),base=n=>n.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} ._-]+/gu,' ').trim()||'maisha',tag=(curF?base(curF.name):'maisha')+'-'+nr(S.ratio)+'-'+w+'x'+h,bg=S.fmt==='jpg'?S.bg:null,gr=S.fmt==='jpg';
+  let msg='',lock;
+  const satu=async(a,b,code,q)=>{const c=mk(a,b),p=await panggung(a,b,code);try{await p.gambar(c.getContext('2d'),q,bg,gr);return await blobOf(c)}finally{p.tutup();c.width=1}};
+  try{
+    try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+    await stepUI(0,'Menyiapkan…');let blob,name,thumb;
+    if(S.kind==='mp4'||S.kind==='mov'){const r=await video(w,h,S.kind==='mov');blob=r.blob;thumb=r.thumb;name=tag+'.'+S.kind;if(r.hilang>S.dur*S.fps*.02)msg=r.hilang+' frame terlewat karena HP kewalahan. Untuk hasil lebih halus, turunkan resolusi.'}
+    else if(S.kind==='satu'){blob=thumb=await satu(w,h,S.code,tt);name=tag+'-f'+String(Math.round(tt*S.fps)).padStart(4,'0')+'.'+S.fmt}
+    else{const list=[],used={},bad=[];
+      if(S.kind==='semua')for(const[i,r]of RATIOS.slice(0,-1).entries()){halt();await stepUI(i/11,`Gambar ${i+1} dari 11`);const[a,b]=size(r),f=await satu(a,b,S.code,tt);thumb??=f;list.push([`maisha-${nr(r)}-${a}x${b}.${S.fmt}`,f])}
+      else if(S.kind==='file')for(const[i,f]of files.entries()){halt();await stepUI(i/files.length,`File ${i+1} dari ${files.length}: ${f.name}`);try{const b=await satu(w,h,f.code,tt);thumb??=b;let n=base(f.name);used[n]=(used[n]||0)+1;if(used[n]>1)n+='-'+used[n];list.push([n+'.'+S.fmt,b])}catch(e){bad.push(f.name)}}
+      else{const c=mk(w,h),x=c.getContext('2d'),p=await panggung(w,h);try{for(let i=0;i<S.n;i++){halt();await stepUI(i/S.n,`Gambar ${i+1} dari ${S.n}`);await p.gambar(x,i*S.dur/S.n,bg,gr);const b=await blobOf(c);thumb??=b;list.push([`maisha-${String(i+1).padStart(3,'0')}.${S.fmt}`,b])}}finally{p.tutup()}}
+      if(!list.length)throw Error('Tidak ada file yang bisa dijalankan. Buka satu per satu untuk melihat penyebabnya.');
+      if(bad.length)msg='Dilewati karena kodenya gagal: '+bad.join(', ');
+      blob=await zip(list);name={semua:'maisha-semua-rasio-',urut:tag+'-urutan-',file:'maisha-semua-file-'}[S.kind]+S.fmt+'.zip'}
+    result={blob,name};const lama=$('prev').firstChild;if(lama)URL.revokeObjectURL(lama.src);
+    const el=document.createElement(S.kind==='mp4'?'video':'img');el.src=URL.createObjectURL(thumb||blob);if(S.kind==='mp4'){el.controls=el.loop=el.muted=el.playsInline=true}else el.alt='Hasil ekspor';
+    $('prev').replaceChildren(el);$('oname').textContent=name+', '+num(blob.size/1048576,2)+' MB';$('out').hidden=false;$('omsg').textContent='';
+    try{$('share').hidden=!navigator.canShare?.({files:[new File([blob],name,{type:blob.type})]})}catch(e){$('share').hidden=true}
+    simpan(blob,name)
+  }catch(e){if(e.message==='batal')msg='Ekspor dibatalkan.';else showErr(e.message)}
+  const err=runErr;lock?.release?.().catch?.(()=>{});kunci(false);$('work').hidden=true;$('go').disabled=false;sync();if(msg)$('sum').textContent=msg;
+  await buka(tt);if(err&&!runErr)showErr(err);if(!$('out').hidden)$('out').scrollIntoView({block:'nearest'})};
+async function simpan(blob,name,el=$('omsg')){
+  try{if(window.claude?.use){const d=await window.claude.use('downloads');if(!d)throw{code:'host_unavailable'};await d.save({filename:name.replace(/\.js$/,'.js.txt'),data:blob})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+    el.textContent='Dikirim ke folder Download.'}
+  catch(e){el.textContent=e?.code==='host_unavailable'?'Tampilan ini tidak bisa menyimpan file. Buka di Chrome, atau pakai file Maisha Studio.':e?.code==='too_large'?'File terlalu besar untuk aplikasi ini. Turunkan resolusi atau durasi.':'Belum tersimpan. Tekan Simpan lagi.'}}
+$('save').onclick=()=>result&&simpan(result.blob,result.name);
+$('share').onclick=()=>navigator.share({files:[new File([result.blob],result.name,{type:result.blob.type})]}).catch(()=>{});
+$('saveCode').onclick=()=>{const m=jenis(S.code);simpan(new Blob([S.code],{type:'text/plain'}),{js:'code.js',html:'motion.html',svg:'motion.svg'}[m],$('jenis'))};
+if(!diClaude&&location.protocol.startsWith('http')&&document.querySelector('link[rel=manifest]')){navigator.serviceWorker?.register('sw.js').catch(()=>{});let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('pasang').hidden=false});$('pasang').onclick=async()=>{ev.prompt();await ev.userChoice;$('pasang').hidden=true}}
+for(const k of ['cw','ch','pan','q','n','nc','bg','dur','fps','grain','ide'])$(k).value=S[k];
+$('code').value=S.code;setPlay(playing);swatches();sync();buka(0,true);
+new ResizeObserver(()=>{layout();butir()}).observe($('box'));
+}
+</script></body></html>
